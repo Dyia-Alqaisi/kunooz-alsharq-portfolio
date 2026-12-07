@@ -165,6 +165,9 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
   const holder = new THREE.Group(); // scroll-driven transform
   holder.add(ring);
   scene.add(holder);
+  // Ring's size at scale 1 (bounding sphere), used to fit it into the free space.
+  holder.updateMatrixWorld(true);
+  const baseRadius = new THREE.Box3().setFromObject(ring).getBoundingSphere(new THREE.Sphere()).radius;
 
   // Gold dust
   const DUST = 380;
@@ -186,13 +189,14 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
 
   // Public state — animated by GSAP from main.js
   const api = {
-    state: { x: 0, y: 0.45, z: 0, rx: 0.18, ry: 0, rz: 0, s: 0, pm: 1 },
+    state: { x: 0, y: 0.45, z: 0, rx: 0.18, ry: 0, rz: 0, s: 0 },
     side: -1,          // -1 = RTL (ring goes left of text), 1 = LTR
     scroll: 0,         // 0..1 page progress
     pointer: { x: 0, y: 0 },
+    anchor: null,      // { x, y, w, h, r } px from main.js: free space next to the copy, r = clearance to text
   };
 
-  let layout = { xMul: 1, sMul: 1, yOff: 0, yFix: null };
+  let layout = { xMul: 1, sMul: 1 };
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -200,12 +204,14 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const aspect = w / h;
-    // On portrait screens keep the ring nearer the centre/top and smaller
-    layout = aspect < 0.8
-      ? { xMul: 0.25, sMul: 0.5, yOff: 0, yFix: 1.42 } // small, just under the nav: copy gets the rest of the screen
+    // Position comes from main.js (api.anchor); this only sets the largest size per
+    // screen shape. On tall windows a perspective ring grows with the height, so
+    // scale by width instead. xMul is the fallback before the first anchor arrives.
+    layout = w < 640
+      ? { xMul: 0.25, sMul: 0.72 }
       : aspect < 1.3
-        ? { xMul: 0.6, sMul: 0.85, yOff: 0.2, yFix: null }
-        : { xMul: 1, sMul: 1, yOff: 0, yFix: null };
+        ? { xMul: 0.6, sMul: 0.85 * Math.min(1, aspect / 1.15) }
+        : { xMul: 1, sMul: 1 };
   }
   resize();
   window.addEventListener('resize', resize);
@@ -226,17 +232,28 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
 
     const idle = reduceMotion ? 0 : t * 0.35;
     const scrollSpin = api.scroll * Math.PI * 4;
-    // Portrait: pin the ring small, under the nav, so it never covers the copy.
-    // Showcase sections (s.pm = 1: hero, bridal) bring it back down and larger.
-    const pm = s.pm ?? 0;
-    const portrait = layout.yFix !== null;
-    const y = portrait
-      ? (layout.yFix + s.y * 0.15) * (1 - pm) + s.y * pm
-      : s.y + layout.yOff;
-    const sMul = portrait ? layout.sMul + (0.72 - layout.sMul) * pm : layout.sMul;
-    holder.position.set(s.x * api.side * layout.xMul, y, s.z);
+    // Position and size come from the free space next to the copy (api.anchor, px),
+    // measured live every frame by main.js — no caching, so language switches and
+    // resizes can't leave the ring where the text now is.
+    const box = api.anchor;
+    const W = window.innerWidth, H = window.innerHeight;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - s.z);
+    const pxToWorld = (2 * halfH) / H;
+    let x = s.x * api.side * layout.xMul, y = s.y, scale = s.s * layout.sMul;
+    if (box) {
+      x = (box.x - W / 2) * pxToWorld;
+      y = (H / 2 - box.y) * pxToWorld;
+      // biggest ring that fits the free box, and never reaches any text (box.r)
+      const radiusPx = Math.min(0.42 * Math.min(box.w, box.h), box.r ?? Infinity);
+      scale = Math.min(scale, (radiusPx * pxToWorld) / baseRadius);
+      // too little room: shrink away to nothing rather than show a tiny speck
+      scale *= THREE.MathUtils.smoothstep(radiusPx, 16, 40);
+    }
+    // On-screen footprint (px) — lets tests check the ring never touches text.
+    api.footprint = box ? { x: box.x, y: box.y, r: (scale * baseRadius) / pxToWorld } : null;
+    holder.position.set(x, y, s.z);
     holder.rotation.set(s.rx + target.py * 0.15, target.px * 0.25, s.rz * api.side);
-    holder.scale.setScalar(Math.max(s.s * sMul, 0.0001));
+    holder.scale.setScalar(Math.max(scale, 0.0001));
     ring.rotation.y = s.ry + idle + scrollSpin;
     ring.position.y = reduceMotion ? 0 : Math.sin(t * 1.2) * 0.04; // gentle float
 
