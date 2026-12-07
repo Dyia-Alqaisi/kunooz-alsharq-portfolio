@@ -13,6 +13,14 @@
   --f-display: 'Amiri', 'Cormorant Garamond', serif;
   --f-body: 'Tajawal', 'Jost', system-ui, sans-serif;
   --gutter: clamp(16px, 5vw, 80px);
+
+  /* Spacing scale (8px grid). Gap between sections ≈ 3–4× the gap inside one,
+     so sections read as separate without leaving empty screens. */
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --section-y: clamp(56px, 7vw, 96px); /* padding above/below each section's content */
+  --fade: clamp(96px, 14vh, 144px);    /* cream section's dark↔cream blend */
 }
 html[lang='en'] {
   --f-display: 'Cormorant Garamond', 'Amiri', serif;
@@ -114,7 +122,7 @@ html[lang='ar'] .eyebrow { letter-spacing: 0.05em; font-size: 1rem; }
 /* ---------- Sections ---------- */
 main { position: relative; z-index: 2; }
 /* Sections size to their content (plus room for the ring), not a full screen each. */
-.panel { position: relative; min-height: 72vh; padding: clamp(72px, 11vh, 120px) var(--gutter); display: flex; align-items: center; }
+.panel { position: relative; padding: var(--section-y) var(--gutter); display: flex; align-items: center; }
 .panel__copy { width: min(560px, 100%); }
 
 .hero {
@@ -161,8 +169,9 @@ main { position: relative; z-index: 2; }
 .story { justify-content: flex-start; }
 
 /* Collections */
-.collections { flex-direction: column; align-items: stretch; justify-content: center; min-height: 0; }
-.section-head { margin-bottom: 40px; }
+/* Bottom padding is small: the cream fade below already separates it. */
+.collections { flex-direction: column; align-items: stretch; justify-content: center; padding-bottom: var(--space-4); }
+.section-head { margin-bottom: var(--space-4); }
 .cards {
   display: grid; gap: clamp(16px, 2vw, 28px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -198,9 +207,8 @@ main { position: relative; z-index: 2; }
 /* Fades in from the dark page and back out, instead of a hard edge.
    Eased stops (not a 2-stop linear) so the blend has no visible band. */
 .craft {
-  --fade: clamp(140px, 22vh, 240px);
   color: var(--cream-ink); justify-content: flex-start;
-  padding-block: calc(var(--fade) + 24px);
+  padding-block: calc(var(--fade) + var(--space-3));
   background: linear-gradient(180deg,
     var(--bg) 0,
     #1a150e calc(var(--fade) * 0.15),
@@ -225,7 +233,8 @@ main { position: relative; z-index: 2; }
 .pillars span { opacity: 0.8; }
 
 /* Bridal */
-.bridal { min-height: 100vh; justify-content: center; align-items: flex-end; text-align: center; padding-bottom: 14vh; overflow: hidden; }
+/* The ring's moment: tall enough to frame the ring above the line, not a full empty screen. */
+.bridal { min-height: 78svh; padding-top: 0; justify-content: center; align-items: flex-end; text-align: center; overflow: hidden; }
 .bridal::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(35% 35% at 50% 42%, rgba(201, 161, 94, 0.25), transparent 70%);
@@ -265,14 +274,14 @@ main { position: relative; z-index: 2; }
 }
 @media (max-width: 640px) {
   /* Ring floats above the text on phones, so leave it room — but not a full half screen. */
-  .panel { padding: 38vh var(--gutter) 64px; align-items: flex-start; }
-  .craft { padding-bottom: calc(var(--fade) + 16px); }
-  .collections { padding-top: 120px; }
+  .panel { padding: 24vh var(--gutter) var(--section-y); align-items: flex-start; }
+  .craft { padding-top: calc(var(--fade) + 12vh); padding-bottom: calc(var(--fade) + var(--space-3)); }
+  .collections { padding-top: var(--section-y); }
   .cards { grid-template-columns: 1fr 1fr; gap: 12px; }
   .card { padding: 8px 8px 16px; }
   .card__title { font-size: 1.35rem; }
   .card__text { font-size: 0.85rem; }
-  .bridal { padding-bottom: 10vh; }
+  .bridal { min-height: 62svh; padding-top: 0; align-items: flex-end; }
   .nav__name { font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {

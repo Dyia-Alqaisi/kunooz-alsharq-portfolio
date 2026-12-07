@@ -186,7 +186,7 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
 
   // Public state — animated by GSAP from main.js
   const api = {
-    state: { x: 0, y: 0.45, z: 0, rx: 0.18, ry: 0, rz: 0, s: 0 },
+    state: { x: 0, y: 0.45, z: 0, rx: 0.18, ry: 0, rz: 0, s: 0, pm: 1 },
     side: -1,          // -1 = RTL (ring goes left of text), 1 = LTR
     scroll: 0,         // 0..1 page progress
     pointer: { x: 0, y: 0 },
@@ -202,7 +202,7 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
     const aspect = w / h;
     // On portrait screens keep the ring nearer the centre/top and smaller
     layout = aspect < 0.8
-      ? { xMul: 0.25, sMul: 0.62, yOff: 0, yFix: 1.15 }
+      ? { xMul: 0.25, sMul: 0.5, yOff: 0, yFix: 1.42 } // small, just under the nav: copy gets the rest of the screen
       : aspect < 1.3
         ? { xMul: 0.6, sMul: 0.85, yOff: 0.2, yFix: null }
         : { xMul: 1, sMul: 1, yOff: 0, yFix: null };
@@ -226,11 +226,17 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
 
     const idle = reduceMotion ? 0 : t * 0.35;
     const scrollSpin = api.scroll * Math.PI * 4;
-    // Portrait: pin the ring to the upper area so it never covers the copy
-    const y = layout.yFix !== null ? layout.yFix + s.y * 0.15 : s.y + layout.yOff;
+    // Portrait: pin the ring small, under the nav, so it never covers the copy.
+    // Showcase sections (s.pm = 1: hero, bridal) bring it back down and larger.
+    const pm = s.pm ?? 0;
+    const portrait = layout.yFix !== null;
+    const y = portrait
+      ? (layout.yFix + s.y * 0.15) * (1 - pm) + s.y * pm
+      : s.y + layout.yOff;
+    const sMul = portrait ? layout.sMul + (0.72 - layout.sMul) * pm : layout.sMul;
     holder.position.set(s.x * api.side * layout.xMul, y, s.z);
     holder.rotation.set(s.rx + target.py * 0.15, target.px * 0.25, s.rz * api.side);
-    holder.scale.setScalar(Math.max(s.s * layout.sMul, 0.0001));
+    holder.scale.setScalar(Math.max(s.s * sMul, 0.0001));
     ring.rotation.y = s.ry + idle + scrollSpin;
     ring.position.y = reduceMotion ? 0 : Math.sin(t * 1.2) * 0.04; // gentle float
 

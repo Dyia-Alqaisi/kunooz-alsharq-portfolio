@@ -8,16 +8,18 @@ gsap.registerPlugin(ScrollTrigger);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ring = createRingScene(document.getElementById('ring-canvas'), { reduceMotion });
+if (import.meta.env.DEV) window.__ring = ring; // debugging only, stripped from builds
 
 // Where the ring sits in each section. x is measured away from the text
 // (flipped automatically for RTL/LTR).
+// pm = phone showcase (1 = ring centred and larger on portrait screens).
 const STATES = {
-  hero:        { x: 0,    y: 0.42, z: 0,    rx: 0.18, ry: 0,    rz: 0,     s: 0.7 },
-  story:       { x: 1.55, y: 0,    z: 0.3,  rx: 0.9,  ry: 0.6,  rz: -0.35, s: 0.95 },
-  collections: { x: 2.6,  y: 1.3,  z: -1,   rx: 0.35, ry: 0,    rz: 0.6,   s: 0.42 },
-  craft:       { x: 1.45, y: -0.05, z: 0.6, rx: 1.35, ry: 0.2,  rz: 0.2,   s: 0.95 },
-  bridal:      { x: 0,    y: 0.4,  z: 0.4,  rx: 0.12, ry: 0,    rz: 0,     s: 0.78 },
-  visit:       { x: 1.8,  y: 0,    z: 0,    rx: 0.5,  ry: -0.6, rz: -0.2,  s: 0.8 },
+  hero:        { x: 0,    y: 0.42, z: 0,    rx: 0.18, ry: 0,    rz: 0,     s: 0.7,  pm: 1 },
+  story:       { x: 1.55, y: 0,    z: 0.3,  rx: 0.9,  ry: 0.6,  rz: -0.35, s: 0.95, pm: 0 },
+  collections: { x: 2.6,  y: 1.3,  z: -1,   rx: 0.35, ry: 0,    rz: 0.6,   s: 0.42, pm: 0 },
+  craft:       { x: 1.45, y: -0.05, z: 0.6, rx: 1.35, ry: 0.2,  rz: 0.2,   s: 0.95, pm: 0 },
+  bridal:      { x: 0,    y: 0.4,  z: 0.4,  rx: 0.12, ry: 0,    rz: 0,     s: 0.78, pm: 1 },
+  visit:       { x: 1.8,  y: 0,    z: 0,    rx: 0.5,  ry: -0.6, rz: -0.2,  s: 0.8,  pm: 0 },
 };
 
 // ---------- Language ----------
