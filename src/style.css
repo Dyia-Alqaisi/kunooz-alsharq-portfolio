@@ -113,7 +113,8 @@ html[lang='ar'] .eyebrow { letter-spacing: 0.05em; font-size: 1rem; }
 
 /* ---------- Sections ---------- */
 main { position: relative; z-index: 2; }
-.panel { position: relative; min-height: 100vh; padding: 140px var(--gutter); display: flex; align-items: center; }
+/* Sections size to their content (plus room for the ring), not a full screen each. */
+.panel { position: relative; min-height: 72vh; padding: clamp(72px, 11vh, 120px) var(--gutter); display: flex; align-items: center; }
 .panel__copy { width: min(560px, 100%); }
 
 .hero {
@@ -160,8 +161,8 @@ main { position: relative; z-index: 2; }
 .story { justify-content: flex-start; }
 
 /* Collections */
-.collections { flex-direction: column; align-items: stretch; justify-content: center; }
-.section-head { margin-bottom: 56px; }
+.collections { flex-direction: column; align-items: stretch; justify-content: center; min-height: 0; }
+.section-head { margin-bottom: 40px; }
 .cards {
   display: grid; gap: clamp(16px, 2vw, 28px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -194,7 +195,28 @@ main { position: relative; z-index: 2; }
 .card__text { margin: 0; padding-inline: 6px; font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
 
 /* Craft — cream like the business card */
-.craft { background: var(--cream); color: var(--cream-ink); justify-content: flex-start; }
+/* Fades in from the dark page and back out, instead of a hard edge.
+   Eased stops (not a 2-stop linear) so the blend has no visible band. */
+.craft {
+  --fade: clamp(140px, 22vh, 240px);
+  color: var(--cream-ink); justify-content: flex-start;
+  padding-block: calc(var(--fade) + 24px);
+  background: linear-gradient(180deg,
+    var(--bg) 0,
+    #1a150e calc(var(--fade) * 0.15),
+    #3d3223 calc(var(--fade) * 0.32),
+    #7a6a52 calc(var(--fade) * 0.52),
+    #b8aa90 calc(var(--fade) * 0.72),
+    #e2d8c4 calc(var(--fade) * 0.88),
+    var(--cream) var(--fade),
+    var(--cream) calc(100% - var(--fade)),
+    #e2d8c4 calc(100% - var(--fade) * 0.88),
+    #b8aa90 calc(100% - var(--fade) * 0.72),
+    #7a6a52 calc(100% - var(--fade) * 0.52),
+    #3d3223 calc(100% - var(--fade) * 0.32),
+    #1a150e calc(100% - var(--fade) * 0.15),
+    var(--bg) 100%);
+}
 .craft .h2 { color: var(--gold-3); }
 .craft .eyebrow { color: var(--gold-3); }
 .pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
@@ -203,7 +225,7 @@ main { position: relative; z-index: 2; }
 .pillars span { opacity: 0.8; }
 
 /* Bridal */
-.bridal { justify-content: center; align-items: flex-end; text-align: center; padding-bottom: 14vh; overflow: hidden; }
+.bridal { min-height: 100vh; justify-content: center; align-items: flex-end; text-align: center; padding-bottom: 14vh; overflow: hidden; }
 .bridal::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(35% 35% at 50% 42%, rgba(201, 161, 94, 0.25), transparent 70%);
@@ -242,7 +264,9 @@ main { position: relative; z-index: 2; }
   .nav__links { display: none; }
 }
 @media (max-width: 640px) {
-  .panel { padding: 46vh var(--gutter) 80px; align-items: flex-start; }
+  /* Ring floats above the text on phones, so leave it room — but not a full half screen. */
+  .panel { padding: 38vh var(--gutter) 64px; align-items: flex-start; }
+  .craft { padding-bottom: calc(var(--fade) + 16px); }
   .collections { padding-top: 120px; }
   .cards { grid-template-columns: 1fr 1fr; gap: 12px; }
   .card { padding: 8px 8px 16px; }
