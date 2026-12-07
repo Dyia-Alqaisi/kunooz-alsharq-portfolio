@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "rings",
+    "order": 1,
+    "name": { "ar": "الخواتم", "en": "Rings" },
+    "tagline": { "ar": "خواتم خطوبة وزواج ومحابس بتفاصيل دقيقة", "en": "Engagement rings, wedding bands and finely detailed pieces" }
+  },
+  {
+    "slug": "sets",
+    "order": 2,
+    "name": { "ar": "الأطقم", "en": "Sets" },
+    "tagline": { "ar": "أطقم عرائس ومناسبات تليق بلحظتك", "en": "Bridal and occasion sets worthy of your moment" }
+  },
+  {
+    "slug": "bracelets",
+    "order": 3,
+    "name": { "ar": "الأساور", "en": "Bracelets" },
+    "tagline": { "ar": "أساور ومباريم بنقوش شرقية وعصرية", "en": "Bracelets and bangles in Eastern and modern patterns" }
+  },
+  {
+    "slug": "necklaces",
+    "order": 4,
+    "name": { "ar": "القلائد", "en": "Necklaces" },
+    "tagline": { "ar": "سلاسل وقلائد وتعاليق للإطلالة اليومية والسهرات", "en": "Chains, necklaces and pendants for every day and every evening" }
+  }
+]

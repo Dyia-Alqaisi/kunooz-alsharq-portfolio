@@ -37,6 +37,18 @@ git checkout main && git merge --no-ff feature/my-change && git push
 Every push to `main` builds and publishes to GitHub Pages via `.github/workflows/deploy.yml`
 (Repo → Settings → Pages → Source: **GitHub Actions**).
 
+## Catalog (collection pages)
+- `content/collections.json` — the collections (slug, Arabic/English name and tagline). Add one entry → a new page `collections/<slug>/` and a new home card.
+- `content/pieces/<id>.json` — one file per piece (format in `content/pieces/README.md`); images in `public/catalog/`.
+- `build/catalog.js` validates the data and renders static pages at build time (all text HTML-escaped). Invalid data fails the build.
+- `npm test` checks validation, escaping and the CSP.
+
+## Security
+- Content-Security-Policy + referrer policy injected into every built page (`build/vite-plugins.js`).
+- `public/_headers`: HSTS, frame-ancestors, nosniff, permissions policy (applied once hosted on Cloudflare Pages).
+- CI runs `npm audit` and tests before every deploy; Dependabot keeps dependencies patched.
+- No backend, no forms, no secrets in the repo.
+
 ## Assets
 Product photography is **placeholder** until real photos are supplied by the shop.
 Contact details are taken from the shop's business card.

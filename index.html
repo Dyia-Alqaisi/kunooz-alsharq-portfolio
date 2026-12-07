@@ -24,7 +24,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <!-- SVG symbols -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg class="sr-symbols" width="0" height="0" aria-hidden="true">
     <symbol id="logo-mark" viewBox="0 0 64 80">
       <path d="M20 6h24l8 9-20 16-20-16z" fill="currentColor" />
       <path d="M20 6l6 9h12l6-9M12 15h40M26 15l6 16 6-16" fill="none" stroke="var(--bg)" stroke-width="1.4" />
@@ -90,27 +90,8 @@
         <p class="eyebrow" data-reveal data-i18n="col.eyebrow">المجموعات</p>
         <h2 class="h2" data-reveal data-i18n="col.title">مختارات من كنوزنا</h2>
       </header>
-      <div class="cards">
-        <article class="card" data-card>
-          <div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>
-          <h3 class="card__title" data-i18n="col.rings">الخواتم</h3>
-          <p class="card__text" data-i18n="col.rings.t">خواتم خطوبة وزواج ومحابس بتفاصيل دقيقة</p>
-        </article>
-        <article class="card" data-card>
-          <div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>
-          <h3 class="card__title" data-i18n="col.sets">الأطقم</h3>
-          <p class="card__text" data-i18n="col.sets.t">أطقم عرائس ومناسبات تليق بلحظتك</p>
-        </article>
-        <article class="card" data-card>
-          <div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>
-          <h3 class="card__title" data-i18n="col.bracelets">الأساور</h3>
-          <p class="card__text" data-i18n="col.bracelets.t">أساور ومباريم بنقوش شرقية وعصرية</p>
-        </article>
-        <article class="card" data-card>
-          <div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>
-          <h3 class="card__title" data-i18n="col.necklaces">القلائد</h3>
-          <p class="card__text" data-i18n="col.necklaces.t">سلاسل وقلائد وتعاليق للإطلالة اليومية والسهرات</p>
-        </article>
+      <!-- Cards are generated from content/collections.json (build/catalog.js) -->
+      <div class="cards"><!--catalog:cards-->
       </div>
     </section>
 
@@ -161,8 +142,8 @@
           </p>
         </address>
         <div class="actions" data-reveal>
-          <a class="btn btn--gold" href="https://wa.me/962797168113" target="_blank" rel="noopener" data-i18n="visit.wa">تواصل عبر واتساب</a>
-          <a class="btn" target="_blank" rel="noopener" id="map-link" data-i18n="visit.map">الموقع على الخريطة</a>
+          <a class="btn btn--gold" href="https://wa.me/962797168113" target="_blank" rel="noopener noreferrer" data-i18n="visit.wa">تواصل عبر واتساب</a>
+          <a class="btn" target="_blank" rel="noopener noreferrer" id="map-link" data-i18n="visit.map">الموقع على الخريطة</a>
         </div>
       </div>
     </section>
