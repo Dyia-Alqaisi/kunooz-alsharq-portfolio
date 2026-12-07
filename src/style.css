@@ -120,7 +120,10 @@ html[lang='ar'] .eyebrow { letter-spacing: 0.05em; font-size: 1rem; }
 .lead { margin: 0 0 18px; font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: var(--ink); opacity: 0.85; max-width: 34em; }
 
 /* ---------- Sections ---------- */
-main { position: relative; z-index: 2; }
+/* No z-index on main: section backgrounds stay under the ring (z 5) while the copy
+   below is lifted above it, so the ring passes behind words instead of covering them. */
+main { position: relative; }
+.hero__copy, .panel__copy, .section-head, .cards, .bridal__copy { position: relative; z-index: 6; }
 /* Sections size to their content (plus room for the ring), not a full screen each. */
 .panel { position: relative; padding: var(--section-y) var(--gutter); display: flex; align-items: center; }
 .panel__copy { width: min(560px, 100%); }
