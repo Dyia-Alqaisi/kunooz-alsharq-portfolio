@@ -1,10 +1,10 @@
 {
   "id": "rings-demo-02",
   "collection": "rings",
-  "name": { "ar": "محبس زواج منقوش", "en": "Engraved wedding band" },
+  "name": { "ar": "خاتم نصف حلقة ألماس", "en": "Half-eternity diamond ring" },
   "karat": "21",
   "weight": "5.1",
   "image": "catalog/rings-demo-02.png",
-  "alt": { "ar": "صورة تجريبية – محبس زواج منقوش", "en": "Demo image – Engraved wedding band" },
+  "alt": { "ar": "صورة تجريبية – خاتم نصف حلقة ألماس", "en": "Demo image – Half-eternity diamond ring" },
   "order": 2
 }

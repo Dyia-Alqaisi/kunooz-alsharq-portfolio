@@ -177,7 +177,7 @@ main { position: relative; }
 .section-head { margin-bottom: var(--space-4); }
 .cards {
   display: grid; gap: clamp(16px, 2vw, 28px);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 6 collections: 3 x 2 */
   perspective: 1200px;
 }
 .card {
@@ -321,6 +321,8 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 .will-reveal.is-in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
+/* 3 per row on wide screens: a landscape picture keeps the two rows compact */
+@media (min-width: 901px) { .card__media { aspect-ratio: 4 / 3; } }
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav__links { display: none; }

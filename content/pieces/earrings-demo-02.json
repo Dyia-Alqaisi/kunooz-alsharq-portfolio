@@ -1,0 +1,10 @@
+{
+  "id": "earrings-demo-02",
+  "collection": "earrings",
+  "name": { "ar": "حلق حلقات", "en": "Hoop earrings" },
+  "karat": "18",
+  "weight": "4.4",
+  "image": "catalog/earrings-demo-02.png",
+  "alt": { "ar": "صورة تجريبية – حلق حلقات", "en": "Demo image – Hoop earrings" },
+  "order": 2
+}
