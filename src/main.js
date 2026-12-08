@@ -66,8 +66,8 @@ ScrollTrigger.create({
 //     screen. clamp() keeps every window inside the scroll range (the last section
 //     always completes).
 //  2. Anchors: each section names the free space beside (or above) its copy.
-//  3. Collision guard: the ring's radius is capped by its distance to every visible text
-//     block, so even mid-handover it shrinks instead of covering text.
+//  3. Collision guard: the ring shrinks near text (never below 60%, never vanishing);
+//     text is layered above the ring, so it is always readable.
 const sections = [...document.querySelectorAll('[data-ring]')];
 const handovers = sections.map((sec, i) => (i === 0 ? null
   : ScrollTrigger.create({ trigger: sec, start: 'clamp(top 80%)', end: 'clamp(top 35%)' })));
@@ -112,6 +112,8 @@ const STATE_KEYS = Object.keys(STATES.hero);
 const BOX_KEYS = ['x', 'y', 'w', 'h'];
 const SCRUB = 0.4;              // seconds to catch up with the scroll
 const progress = sections.map(() => 0);
+const canvas = document.getElementById('ring-canvas');
+let ringOpacity = 1;
 const entrance = { k: 0, spin: -Math.PI * 2 }; // ring grows + spins in; played by the intro timeline
 
 gsap.ticker.add((_time, deltaMs) => {
@@ -132,12 +134,21 @@ gsap.ticker.add((_time, deltaMs) => {
   box.y = Math.min(vh * 0.88, Math.max(vh * 0.12, box.y));
 
   // Collision guard: largest radius around the centre that stays clear of text and the nav.
-  let free = box.y - nav.getBoundingClientRect().bottom;
+  const navBottom = nav.getBoundingClientRect().bottom;
+  box.ceil = navBottom;
+  let free = box.y - navBottom;
   for (const el of COPY) {
     const r = el.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) free = Math.min(free, distToRect(box.x, box.y, r));
   }
   box.r = Math.max(0, free - MARGIN);
+
+  // Behind text the ring dims to half (never vanishes) so the words stay easy to read.
+  const ringR = ring.footprint?.r;
+  const clear = ringR ? Math.min(1, Math.max(0, box.r / ringR)) : 1;
+  const targetOpacity = 0.5 + 0.5 * clear * clear * (3 - 2 * clear);
+  ringOpacity += (targetOpacity - ringOpacity) * follow;
+  canvas.style.opacity = ringOpacity.toFixed(3);
 
   Object.assign(ring.state, state, { s: state.s * entrance.k, ry: state.ry + entrance.spin });
   ring.anchor = box;

@@ -222,6 +222,7 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
     api.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   });
 
+  const MIN_SIZE = 0.6;
   const clock = new THREE.Clock();
   function frame() {
     const t = clock.getElapsedTime();
@@ -243,11 +244,17 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
     if (box) {
       x = (box.x - W / 2) * pxToWorld;
       y = (H / 2 - box.y) * pxToWorld;
-      // biggest ring that fits the free box, and never reaches any text (box.r)
+      // Make room near text, but never vanish: at least MIN_SIZE of this section's
+      // size. If it still meets text, the text is drawn above it (see style.css).
+      const full = scale;
       const radiusPx = Math.min(0.42 * Math.min(box.w, box.h), box.r ?? Infinity);
-      scale = Math.min(scale, (radiusPx * pxToWorld) / baseRadius);
-      // too little room: shrink away to nothing rather than show a tiny speck
-      scale *= THREE.MathUtils.smoothstep(radiusPx, 16, 40);
+      scale = Math.max(full * MIN_SIZE, Math.min(full, (radiusPx * pxToWorld) / baseRadius));
+      // keep the whole ring on screen, below the nav
+      const rPx = (scale * baseRadius) / pxToWorld;
+      const top = (box.ceil ?? 0) + rPx + 8, bottom = H - rPx - 8;
+      const cy = top < bottom ? Math.min(bottom, Math.max(top, box.y)) : H / 2;
+      y = (H / 2 - cy) * pxToWorld;
+      box.y = cy;
     }
     // On-screen footprint (px) — lets tests check the ring never touches text.
     api.footprint = box ? { x: box.x, y: box.y, r: (scale * baseRadius) / pxToWorld } : null;
