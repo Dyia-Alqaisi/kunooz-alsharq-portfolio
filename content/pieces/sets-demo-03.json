@@ -1,0 +1,10 @@
+{
+  "id": "sets-demo-03",
+  "collection": "sets",
+  "name": { "ar": "طقم شرقي منقوش", "en": "Engraved Eastern set" },
+  "karat": "21",
+  "weight": "36.7",
+  "image": "catalog/sets-demo-03.png",
+  "alt": { "ar": "صورة تجريبية – طقم شرقي منقوش", "en": "Demo image – Engraved Eastern set" },
+  "order": 3
+}

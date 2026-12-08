@@ -1,0 +1,10 @@
+{
+  "id": "necklaces-demo-01",
+  "collection": "necklaces",
+  "name": { "ar": "تعليقة اسم", "en": "Name pendant" },
+  "karat": "21",
+  "weight": "4.5",
+  "image": "catalog/necklaces-demo-01.png",
+  "alt": { "ar": "صورة تجريبية – تعليقة اسم", "en": "Demo image – Name pendant" },
+  "order": 1
+}

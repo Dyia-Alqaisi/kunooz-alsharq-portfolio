@@ -1,0 +1,10 @@
+{
+  "id": "rings-demo-02",
+  "collection": "rings",
+  "name": { "ar": "محبس زواج منقوش", "en": "Engraved wedding band" },
+  "karat": "21",
+  "weight": "5.1",
+  "image": "catalog/rings-demo-02.png",
+  "alt": { "ar": "صورة تجريبية – محبس زواج منقوش", "en": "Demo image – Engraved wedding band" },
+  "order": 2
+}
