@@ -13,6 +13,14 @@
   --f-display: 'Amiri', 'Cormorant Garamond', serif;
   --f-body: 'Tajawal', 'Jost', system-ui, sans-serif;
   --gutter: clamp(16px, 5vw, 80px);
+
+  /* Spacing scale (8px grid). Gap between sections ≈ 3–4× the gap inside one,
+     so sections read as separate without leaving empty screens. */
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --section-y: clamp(56px, 7vw, 96px); /* padding above/below each section's content */
+  --fade: clamp(96px, 14vh, 144px);    /* cream section's dark↔cream blend */
 }
 html[lang='en'] {
   --f-display: 'Cormorant Garamond', 'Amiri', serif;
@@ -112,8 +120,12 @@ html[lang='ar'] .eyebrow { letter-spacing: 0.05em; font-size: 1rem; }
 .lead { margin: 0 0 18px; font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: var(--ink); opacity: 0.85; max-width: 34em; }
 
 /* ---------- Sections ---------- */
-main { position: relative; z-index: 2; }
-.panel { position: relative; min-height: 100vh; padding: 140px var(--gutter); display: flex; align-items: center; }
+/* No z-index on main: section backgrounds stay under the ring (z 5) while the copy
+   below is lifted above it, so the ring passes behind words instead of covering them. */
+main { position: relative; }
+.hero__copy, .panel__copy, .section-head, .cards, .bridal__copy { position: relative; z-index: 6; }
+/* Sections size to their content (plus room for the ring), not a full screen each. */
+.panel { position: relative; padding: var(--section-y) var(--gutter); display: flex; align-items: center; }
 .panel__copy { width: min(560px, 100%); }
 
 .hero {
@@ -160,8 +172,9 @@ main { position: relative; z-index: 2; }
 .story { justify-content: flex-start; }
 
 /* Collections */
-.collections { flex-direction: column; align-items: stretch; justify-content: center; }
-.section-head { margin-bottom: 56px; }
+/* Bottom padding is small: the cream fade below already separates it. */
+.collections { flex-direction: column; align-items: stretch; justify-content: center; padding-bottom: var(--space-4); }
+.section-head { margin-bottom: var(--space-4); }
 .cards {
   display: grid; gap: clamp(16px, 2vw, 28px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -204,7 +217,27 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 .card__text { margin: 0; padding-inline: 6px; font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
 
 /* Craft — cream like the business card */
-.craft { background: var(--cream); color: var(--cream-ink); justify-content: flex-start; }
+/* Fades in from the dark page and back out, instead of a hard edge.
+   Eased stops (not a 2-stop linear) so the blend has no visible band. */
+.craft {
+  color: var(--cream-ink); justify-content: flex-start;
+  padding-block: calc(var(--fade) + var(--space-3));
+  background: linear-gradient(180deg,
+    var(--bg) 0,
+    #1a150e calc(var(--fade) * 0.15),
+    #3d3223 calc(var(--fade) * 0.32),
+    #7a6a52 calc(var(--fade) * 0.52),
+    #b8aa90 calc(var(--fade) * 0.72),
+    #e2d8c4 calc(var(--fade) * 0.88),
+    var(--cream) var(--fade),
+    var(--cream) calc(100% - var(--fade)),
+    #e2d8c4 calc(100% - var(--fade) * 0.88),
+    #b8aa90 calc(100% - var(--fade) * 0.72),
+    #7a6a52 calc(100% - var(--fade) * 0.52),
+    #3d3223 calc(100% - var(--fade) * 0.32),
+    #1a150e calc(100% - var(--fade) * 0.15),
+    var(--bg) 100%);
+}
 .craft .h2 { color: var(--gold-3); }
 .craft .eyebrow { color: var(--gold-3); }
 .pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
@@ -213,7 +246,8 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 .pillars span { opacity: 0.8; }
 
 /* Bridal */
-.bridal { justify-content: center; align-items: flex-end; text-align: center; padding-bottom: 14vh; overflow: hidden; }
+/* The ring's moment: tall enough to frame the ring above the line, not a full empty screen. */
+.bridal { min-height: 78svh; padding-top: 0; justify-content: center; align-items: flex-end; text-align: center; overflow: hidden; }
 .bridal::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(35% 35% at 50% 42%, rgba(201, 161, 94, 0.25), transparent 70%);
@@ -292,13 +326,15 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
   .nav__links { display: none; }
 }
 @media (max-width: 640px) {
-  .panel { padding: 46vh var(--gutter) 80px; align-items: flex-start; }
-  .collections { padding-top: 120px; }
+  /* Ring floats above the text on phones, so leave it room — but not a full half screen. */
+  .panel { padding: 24vh var(--gutter) var(--section-y); align-items: flex-start; }
+  .craft { padding-top: calc(var(--fade) + 12vh); padding-bottom: calc(var(--fade) + var(--space-3)); }
+  .collections { padding-top: var(--section-y); }
   .cards { grid-template-columns: 1fr 1fr; gap: 12px; }
   .card { padding: 8px 8px 16px; }
   .card__title { font-size: 1.35rem; }
   .card__text { font-size: 0.85rem; }
-  .bridal { padding-bottom: 10vh; }
+  .bridal { min-height: 62svh; padding-top: 0; align-items: flex-end; }
   .nav__name { font-size: 1.2rem; }
   .card__more { font-size: 0.78rem; margin-top: 8px; }
   .page { padding-top: 20px; }

@@ -168,9 +168,9 @@ export function renderCollectionPage(col, { collections, pieces }) {
   ${LOGO_SYMBOL}
 
   <header class="nav nav--solid" id="nav">
-    <a href="../../" class="nav__brand" aria-label="Kunooz Al-Sharq">
+    <a href="../../" class="nav__brand" aria-label="Kunooz Al-Sharq Jewellery">
       <svg class="nav__mark" viewBox="0 0 64 80" aria-hidden="true"><use href="#logo-mark" /></svg>
-      <span class="nav__name" data-i18n="brand">كنوز الشرق</span>
+      <span class="nav__name" data-i18n="brand">مجوهرات كنوز الشرق</span>
     </a>
     <button class="nav__lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
   </header>
