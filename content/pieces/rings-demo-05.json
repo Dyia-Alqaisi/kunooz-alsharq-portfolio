@@ -1,0 +1,10 @@
+{
+  "id": "rings-demo-05",
+  "collection": "rings",
+  "name": { "ar": "خاتم عين النمر", "en": "Tiger-eye ring" },
+  "karat": "21",
+  "weight": "6.0",
+  "image": "catalog/rings-demo-05.png",
+  "alt": { "ar": "صورة تجريبية – خاتم عين النمر", "en": "Demo image – Tiger-eye ring" },
+  "order": 5
+}

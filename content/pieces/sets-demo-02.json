@@ -1,0 +1,10 @@
+{
+  "id": "sets-demo-02",
+  "collection": "sets",
+  "name": { "ar": "طقم ناعم للخطوبة", "en": "Delicate engagement set" },
+  "karat": "18",
+  "weight": "22.3",
+  "image": "catalog/sets-demo-02.png",
+  "alt": { "ar": "صورة تجريبية – طقم ناعم للخطوبة", "en": "Demo image – Delicate engagement set" },
+  "order": 2
+}

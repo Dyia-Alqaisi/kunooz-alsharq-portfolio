@@ -1,0 +1,10 @@
+{
+  "id": "bracelets-demo-04",
+  "collection": "bracelets",
+  "name": { "ar": "غوايش مخرمة", "en": "Filigree bangles" },
+  "karat": "21",
+  "weight": "24.0",
+  "image": "catalog/bracelets-demo-04.png",
+  "alt": { "ar": "صورة تجريبية – غوايش مخرمة", "en": "Demo image – Filigree bangles" },
+  "order": 4
+}

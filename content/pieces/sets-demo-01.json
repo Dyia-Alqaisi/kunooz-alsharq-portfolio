@@ -1,0 +1,10 @@
+{
+  "id": "sets-demo-01",
+  "collection": "sets",
+  "name": { "ar": "طقم عروس ملكي", "en": "Royal bridal set" },
+  "karat": "21",
+  "weight": "48.5",
+  "image": "catalog/sets-demo-01.png",
+  "alt": { "ar": "صورة تجريبية – طقم عروس ملكي", "en": "Demo image – Royal bridal set" },
+  "order": 1
+}
