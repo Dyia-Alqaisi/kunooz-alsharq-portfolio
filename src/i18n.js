@@ -37,6 +37,7 @@ const en = {
   'visit.showroom': 'Showroom',
   'visit.mobile': 'Mobile',
   'visit.wa': 'Chat on WhatsApp',
+  'visit.follow': 'Follow us',
   'visit.map': 'Our location on the map',
   'page.home': 'Home',
   'page.empty': 'We are adding pieces to this collection soon. Contact us to find out what is available in the showroom.',

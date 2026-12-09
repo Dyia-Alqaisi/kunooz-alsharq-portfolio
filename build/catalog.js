@@ -113,6 +113,33 @@ export function renderHomeCards(collections) {
         </a>`).join('');
 }
 
+// ---------- Social links ----------
+// DEMO: url null = account not shared yet; the icon shows but links nowhere.
+// Fill in each real https:// profile URL once the client sends them.
+export const SOCIAL = [
+  { id: 'instagram', label: 'Instagram', ar: 'إنستغرام', url: null,
+    icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"/>' },
+  { id: 'facebook', label: 'Facebook', ar: 'فيسبوك', url: null,
+    icon: '<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4A21 21 0 0 0 15.3 4.3c-2.3 0-3.8 1.4-3.8 4v2.2H9v3h2.5V21"/>' },
+  { id: 'whatsapp', label: 'WhatsApp', ar: 'واتساب', url: `https://wa.me/${WHATSAPP}`,
+    icon: '<path d="M4 20l1.2-4.1A8.5 8.5 0 1 1 8.4 19z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1-1.3-2-1-.9.8c-1-.5-1.9-1.4-2.4-2.4l.8-.9-1-2z" fill="currentColor" stroke="none"/>' },
+];
+
+// Variants: 'row' = icon circles (hero on phones, footer); 'nav' = compact icons in the
+// top bar (tablet/desktop); 'list' = icon + name (visit section, skips WhatsApp,
+// which already has its own gold button there).
+export function renderSocial(variant = 'row') {
+  const links = variant === 'list' ? SOCIAL.filter((s) => s.id !== 'whatsapp') : SOCIAL;
+  const items = links.map((s) => {
+    const svg = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>`;
+    const name = variant === 'list' ? `<span data-en="${esc(s.label)}">${esc(s.ar)}</span>` : '';
+    return s.url
+      ? `<a class="social__link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)}">${svg}${name}</a>`
+      : `<a class="social__link" role="link" aria-disabled="true" aria-label="${esc(s.label)}" title="${esc(s.label)}">${svg}${name}</a>`;
+  });
+  return `<nav class="social social--${variant}" aria-label="Social media">${items.join('')}</nav>`;
+}
+
 function waLink(piece) {
   const msg = `مرحباً، أود الاستفسار عن القطعة: ${piece.name.ar} (${piece.id})`;
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
@@ -172,6 +199,7 @@ export function renderCollectionPage(col, { collections, pieces }) {
       <svg class="nav__mark" viewBox="0 0 64 80" aria-hidden="true"><use href="#logo-mark" /></svg>
       <span class="nav__name" data-i18n="brand">مجوهرات كنوز الشرق</span>
     </a>
+    ${renderSocial('nav')}
     <button class="nav__lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
   </header>
 
@@ -187,6 +215,7 @@ export function renderCollectionPage(col, { collections, pieces }) {
     <header class="page-head">
       ${bi('h1', col.name, 'h2 page-head__title')}
       ${bi('p', col.tagline, 'lead')}
+      ${renderSocial('row')}
     </header>
 
     <nav class="chips" aria-label="Collections">
@@ -198,6 +227,7 @@ export function renderCollectionPage(col, { collections, pieces }) {
 
   <footer class="footer">
     <svg class="footer__mark" viewBox="0 0 64 80" aria-hidden="true"><use href="#logo-mark" /></svg>
+    ${renderSocial()}
     <p data-i18n="footer">© مجوهرات كنوز الشرق — عمّان، الأردن</p>
   </footer>
 

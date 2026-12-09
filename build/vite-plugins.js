@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { generatePages, loadCatalog, renderHomeCards } from './catalog.js';
+import { generatePages, loadCatalog, renderHomeCards, renderSocial } from './catalog.js';
 
 // Content Security Policy. Only our own scripts run; fonts from Google Fonts.
 // Injected at build time only (Vite's dev server needs inline styles for HMR).
@@ -18,6 +18,7 @@ export const CSP = [
 ].join('; ');
 
 const CARDS_MARKER = '<!--catalog:cards-->';
+const SOCIAL_MARKER = /<!--catalog:social:(row|nav|list)-->/g;
 
 export function catalogPlugin() {
   let root;
@@ -33,6 +34,7 @@ export function catalogPlugin() {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
+        html = html.replace(SOCIAL_MARKER, (_, variant) => renderSocial(variant));
         if (!html.includes(CARDS_MARKER)) return html;
         return html.replace(CARDS_MARKER, renderHomeCards(loadCatalog(root).collections));
       },
