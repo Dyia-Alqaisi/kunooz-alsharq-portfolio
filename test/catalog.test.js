@@ -65,3 +65,16 @@ test('CSP blocks inline and third-party scripts', () => {
   assert.match(CSP, /object-src 'none'/);
   assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
 });
+
+test('accepts a piece saved from the admin page', () => {
+  const c = validateCatalog(cols, [{
+    file: 'rings-a1b2c3.json',
+    data: { collection: 'rings', name: { ar: 'خاتم', en: 'Ring' }, image: '/catalog/20261209-a1b2.webp',
+      karat: '', weight: '', order: null, alt: { ar: '', en: '' }, sold: false },
+  }]);
+  assert.equal(c.pieces[0].id, 'rings-a1b2c3');
+  assert.equal(c.pieces[0].image, 'catalog/20261209-a1b2.webp');
+  assert.equal(c.pieces[0].karat, null);
+  assert.equal(c.pieces[0].alt, null);
+  assert.throws(() => validateCatalog(cols, [{ file: 'x.json', data: { collection: 'rings', name: { ar: 'a', en: 'b' }, image: '//evil.example/catalog/x.jpg' } }]), /image/);
+});

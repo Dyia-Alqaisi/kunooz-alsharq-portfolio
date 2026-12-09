@@ -1,5 +1,9 @@
 # Pieces
 
+Easiest way: the admin page at `/admin/` (form with photo upload; photos are
+converted to WebP, max 2000 px). Pieces made there have no `id` field: the file
+name is the id, and the image path starts with `/catalog/`. Both are accepted.
+
 One JSON file per piece. File name = piece id (e.g. `ring-001.json`).
 Images go in `public/catalog/` (2400 px, 600–800 KB). Only real shop photos.
 

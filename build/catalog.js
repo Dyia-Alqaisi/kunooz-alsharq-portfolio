@@ -22,8 +22,10 @@ function text(v, where, max) {
   if (v.length > max) throw new Error(`${where}: longer than ${max} characters`);
   return v.trim();
 }
+// The admin form saves an untouched optional field as "" (or { ar: "", en: "" }).
+const blank = (v) => v == null || v === '' || (typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(blank));
 function bilingual(v, where, max, optional = false) {
-  if (v == null && optional) return null;
+  if (optional && blank(v)) return null;
   if (!v || typeof v !== 'object') throw new Error(`${where}: needs { ar, en }`);
   return { ar: text(v.ar, `${where}.ar`, max), en: text(v.en, `${where}.en`, max) };
 }
@@ -45,9 +47,15 @@ export function validateCatalog(rawCollections, rawPieces, { imageExists = () =>
   }).sort((a, b) => a.order - b.order);
 
   const ids = new Set();
-  const pieces = rawPieces.map(({ file, data: p }) => {
+  const pieces = rawPieces.map(({ file, data }) => {
+    let p = data;
     const where = `pieces/${file}`;
     if (!p || typeof p !== 'object') throw new Error(`${where}: not a JSON object`);
+    // Pieces saved from the admin page have no id: the file name is the id.
+    // Images saved there are root-relative (/catalog/x.webp); pages use catalog/x.webp.
+    p = { ...p, id: p.id ?? file?.replace(/\.json$/, '') };
+    if (typeof p.image === 'string') p.image = p.image.replace(/^\//, '');
+    for (const k of ['karat', 'weight', 'order']) if (blank(p[k])) p[k] = null;
     if (typeof p.id !== 'string' || !SLUG.test(p.id) || p.id.length > 60) throw new Error(`${where}.id: lowercase letters, digits and dashes only`);
     if (file && file !== `${p.id}.json`) throw new Error(`${where}: file name must be ${p.id}.json`);
     if (ids.has(p.id)) throw new Error(`${where}.id: "${p.id}" is used twice`);
