@@ -350,3 +350,16 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) {
   .grain, .scroll-cue i, .loader__mark { animation: none; }
 }
+
+/* Social links (footer) */
+.social { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.social__link {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--gold);
+  transition: background 0.3s, color 0.3s, transform 0.3s, border-color 0.3s;
+}
+.social__link svg { width: 20px; height: 20px; }
+.social__link:hover, .social__link:focus-visible {
+  background: var(--gold); color: var(--bg); border-color: var(--gold); transform: translateY(-2px);
+}
+.social__link[aria-disabled="true"] { cursor: default; }
