@@ -4,7 +4,7 @@
   "name": { "ar": "دبلتين بحجر ألماس", "en": "Band pair with a diamond" },
   "karat": "18",
   "weight": "7.5",
-  "image": "catalog/wedding-bands-demo-03.png",
+  "images": ["catalog/wedding-bands-demo-03.png"],
   "alt": { "ar": "صورة تجريبية – دبلتين بحجر ألماس", "en": "Demo image – Band pair with a diamond" },
   "order": 3
 }

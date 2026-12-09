@@ -4,7 +4,7 @@
   "name": { "ar": "خاتم توينز ألماس", "en": "Diamond twin ring" },
   "karat": "18",
   "weight": "4.2",
-  "image": "catalog/rings-demo-03.png",
+  "images": ["catalog/rings-demo-03.png"],
   "alt": { "ar": "صورة تجريبية – خاتم توينز ألماس", "en": "Demo image – Diamond twin ring" },
   "order": 3
 }

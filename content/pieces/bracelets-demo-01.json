@@ -4,7 +4,7 @@
   "name": { "ar": "مبرومة تراثية", "en": "Heritage twisted bangle" },
   "karat": "21",
   "weight": "14.2",
-  "image": "catalog/bracelets-demo-01.png",
+  "images": ["catalog/bracelets-demo-01.png"],
   "alt": { "ar": "صورة تجريبية – مبرومة تراثية", "en": "Demo image – Heritage twisted bangle" },
   "order": 1
 }

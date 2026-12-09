@@ -17,6 +17,28 @@ export const CSP = [
   'upgrade-insecure-requests',
 ].join('; ');
 
+// The admin page (Sveltia CMS) talks to the GitHub API and the login helper on
+// Cloudflare Workers, previews uploaded photos as blob: URLs, and loads its
+// Arabic UI text from unpkg. It gets its own, wider policy; the public site keeps CSP.
+export const ADMIN_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' https://cdn.jsdelivr.net",
+  "img-src 'self' blob: data: https://avatars.githubusercontent.com https://raw.githubusercontent.com",
+  "media-src blob:",
+  "frame-src blob:",
+  "worker-src blob:",
+  "manifest-src blob:",
+  "connect-src 'self' blob: data: https://api.github.com https://www.githubstatus.com https://unpkg.com https://*.workers.dev",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const isAdmin = (file = '') => /[\\/]admin[\\/]index\.html$/.test(file);
+
 const CARDS_MARKER = '<!--catalog:cards-->';
 const SOCIAL_MARKER = /<!--catalog:social:(row|nav|list)-->/g;
 
@@ -27,7 +49,7 @@ export function catalogPlugin() {
     config(userConfig) {
       root = path.resolve(userConfig.root ?? process.cwd());
       const { collections } = generatePages(root);
-      const input = { main: path.join(root, 'index.html') };
+      const input = { main: path.join(root, 'index.html'), admin: path.join(root, 'admin', 'index.html') };
       for (const c of collections) input[`collection-${c.slug}`] = path.join(root, 'collections', c.slug, 'index.html');
       return { build: { rollupOptions: { input } } };
     },
@@ -36,7 +58,8 @@ export function catalogPlugin() {
       handler(html) {
         html = html.replace(SOCIAL_MARKER, (_, variant) => renderSocial(variant));
         if (!html.includes(CARDS_MARKER)) return html;
-        return html.replace(CARDS_MARKER, renderHomeCards(loadCatalog(root).collections));
+        const { collections, pieces } = loadCatalog(root);
+        return html.replace(CARDS_MARKER, renderHomeCards(collections, pieces));
       },
     },
     configureServer(server) {
@@ -62,8 +85,9 @@ export function cspPlugin() {
     transformIndexHtml: {
       order: 'post',
       // Right after <meta charset>, before any stylesheet or script it governs.
-      handler: (html) => html.replace(/<meta charset="UTF-8"\s*\/?>/i, (m) =>
-        `${m}\n  <meta http-equiv="Content-Security-Policy" content="${CSP}" />` +
+      // frame-ancestors is ignored in a <meta>, so it is dropped there (it is in _headers).
+      handler: (html, ctx) => html.replace(/<meta charset="UTF-8"\s*\/?>/i, (m) =>
+        `${m}\n  <meta http-equiv="Content-Security-Policy" content="${isAdmin(ctx.filename) ? ADMIN_CSP.replace("; frame-ancestors 'none'", '') : CSP}" />` +
         '\n  <meta name="referrer" content="strict-origin-when-cross-origin" />'),
     },
   };

@@ -4,7 +4,7 @@
   "name": { "ar": "خاتم سوليتير كلاسيك", "en": "Classic solitaire ring" },
   "karat": "18",
   "weight": "3.4",
-  "image": "catalog/rings-demo-01.png",
+  "images": ["catalog/rings-demo-01.png", "catalog/rings-demo-03.png", "catalog/rings-demo-05.png"],
   "alt": { "ar": "صورة تجريبية – خاتم سوليتير كلاسيك", "en": "Demo image – Classic solitaire ring" },
   "order": 1
 }

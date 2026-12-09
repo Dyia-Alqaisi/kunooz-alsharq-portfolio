@@ -4,7 +4,7 @@
   "name": { "ar": "إسوارة سلسلة فينيسي", "en": "Venetian chain bracelet" },
   "karat": "21",
   "weight": "8.9",
-  "image": "catalog/bracelets-demo-03.png",
+  "images": ["catalog/bracelets-demo-03.png"],
   "alt": { "ar": "صورة تجريبية – إسوارة سلسلة فينيسي", "en": "Demo image – Venetian chain bracelet" },
   "order": 3
 }

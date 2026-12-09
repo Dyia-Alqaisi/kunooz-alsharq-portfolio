@@ -4,7 +4,7 @@
   "name": { "ar": "طقم فصوص زمرد", "en": "Emerald stone set" },
   "karat": "18",
   "weight": "29.4",
-  "image": "catalog/sets-demo-04.png",
+  "images": ["catalog/sets-demo-04.png"],
   "alt": { "ar": "صورة تجريبية – طقم فصوص زمرد", "en": "Demo image – Emerald stone set" },
   "order": 4
 }
