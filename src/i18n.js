@@ -12,7 +12,7 @@ const en = {
   'hero.title': 'Kunooz Al-Sharq Jewellery',
   'hero.sub': 'Gold crafted to last, a brilliance that tells the heritage of the East',
   'hero.scroll': 'Scroll down',
-  marquee: 'Gold ◆ Diamonds ◆ Bridal Sets ◆ Rings ◆ Bracelets ◆ Necklaces ◆',
+  marquee: 'Gold ◆ Diamonds ◆ Wedding Bands ◆ Bridal Sets ◆ Rings ◆ Bracelets ◆ Necklaces ◆ Earrings ◆',
   'story.eyebrow': 'Our Story',
   'story.title': 'Every piece a treasure, every treasure a story',
   'story.p1': 'In the heart of Marka Al-Shamaliya, we choose our gold with care and present it in designs that join the authenticity of the East with the elegance of today.',

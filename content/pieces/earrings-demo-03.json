@@ -1,0 +1,10 @@
+{
+  "id": "earrings-demo-03",
+  "collection": "earrings",
+  "name": { "ar": "حلق فص ألماس", "en": "Diamond stud earrings" },
+  "karat": "18",
+  "weight": "1.9",
+  "image": "catalog/earrings-demo-03.png",
+  "alt": { "ar": "صورة تجريبية – حلق فص ألماس", "en": "Demo image – Diamond stud earrings" },
+  "order": 3
+}

@@ -1,0 +1,10 @@
+{
+  "id": "wedding-bands-demo-02",
+  "collection": "wedding-bands",
+  "name": { "ar": "دبلتين منقوشة", "en": "Engraved band pair" },
+  "karat": "18",
+  "weight": "8.2",
+  "image": "catalog/wedding-bands-demo-02.png",
+  "alt": { "ar": "صورة تجريبية – دبلتين منقوشة", "en": "Demo image – Engraved band pair" },
+  "order": 2
+}
