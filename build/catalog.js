@@ -117,26 +117,27 @@ export function renderHomeCards(collections) {
 // DEMO: url null = account not shared yet; the icon shows but links nowhere.
 // Fill in each real https:// profile URL once the client sends them.
 export const SOCIAL = [
-  { id: 'instagram', label: 'Instagram', url: null,
+  { id: 'instagram', label: 'Instagram', ar: 'إنستغرام', url: null,
     icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"/>' },
-  { id: 'facebook', label: 'Facebook', url: null,
+  { id: 'facebook', label: 'Facebook', ar: 'فيسبوك', url: null,
     icon: '<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4A21 21 0 0 0 15.3 4.3c-2.3 0-3.8 1.4-3.8 4v2.2H9v3h2.5V21"/>' },
-  { id: 'tiktok', label: 'TikTok', url: null,
-    icon: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.5"/>' },
-  { id: 'snapchat', label: 'Snapchat', url: null,
-    icon: '<path d="M12 3.5c2.8 0 4.6 2 4.6 4.6v2.4l1.8-.5c.5 0 .7.6.3.9l-1.9 1c.6 1.7 1.8 2.8 3.2 3.2-.3.7-1.3 1-2.3 1.1l-.4 1.2c-1-.2-2 0-2.8.6-.8.6-1.5 1-2.5 1s-1.7-.4-2.5-1c-.8-.6-1.8-.8-2.8-.6l-.4-1.2c-1-.1-2-.4-2.3-1.1 1.4-.4 2.6-1.5 3.2-3.2l-1.9-1c-.4-.3-.2-.9.3-.9l1.8.5V8.1c0-2.6 1.8-4.6 4.6-4.6z"/>' },
-  { id: 'whatsapp', label: 'WhatsApp', url: `https://wa.me/${WHATSAPP}`,
+  { id: 'whatsapp', label: 'WhatsApp', ar: 'واتساب', url: `https://wa.me/${WHATSAPP}`,
     icon: '<path d="M4 20l1.2-4.1A8.5 8.5 0 1 1 8.4 19z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1-1.3-2-1-.9.8c-1-.5-1.9-1.4-2.4-2.4l.8-.9-1-2z" fill="currentColor" stroke="none"/>' },
 ];
 
-export function renderSocial() {
-  const items = SOCIAL.map((s) => {
+// Variants: 'row' = icon circles (hero on phones, footer); 'nav' = compact icons in the
+// top bar (tablet/desktop); 'list' = icon + name (visit section, skips WhatsApp,
+// which already has its own gold button there).
+export function renderSocial(variant = 'row') {
+  const links = variant === 'list' ? SOCIAL.filter((s) => s.id !== 'whatsapp') : SOCIAL;
+  const items = links.map((s) => {
     const svg = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg>`;
+    const name = variant === 'list' ? `<span data-en="${esc(s.label)}">${esc(s.ar)}</span>` : '';
     return s.url
-      ? `<a class="social__link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)}">${svg}</a>`
-      : `<a class="social__link" role="link" aria-disabled="true" aria-label="${esc(s.label)}" title="${esc(s.label)}">${svg}</a>`;
+      ? `<a class="social__link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)}">${svg}${name}</a>`
+      : `<a class="social__link" role="link" aria-disabled="true" aria-label="${esc(s.label)}" title="${esc(s.label)}">${svg}${name}</a>`;
   });
-  return `<nav class="social" aria-label="Social media">${items.join('')}</nav>`;
+  return `<nav class="social social--${variant}" aria-label="Social media">${items.join('')}</nav>`;
 }
 
 function waLink(piece) {
@@ -198,6 +199,7 @@ export function renderCollectionPage(col, { collections, pieces }) {
       <svg class="nav__mark" viewBox="0 0 64 80" aria-hidden="true"><use href="#logo-mark" /></svg>
       <span class="nav__name" data-i18n="brand">مجوهرات كنوز الشرق</span>
     </a>
+    ${renderSocial('nav')}
     <button class="nav__lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
   </header>
 
@@ -213,6 +215,7 @@ export function renderCollectionPage(col, { collections, pieces }) {
     <header class="page-head">
       ${bi('h1', col.name, 'h2 page-head__title')}
       ${bi('p', col.tagline, 'lead')}
+      ${renderSocial('row')}
     </header>
 
     <nav class="chips" aria-label="Collections">

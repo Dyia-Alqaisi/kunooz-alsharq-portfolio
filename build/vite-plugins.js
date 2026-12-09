@@ -18,7 +18,7 @@ export const CSP = [
 ].join('; ');
 
 const CARDS_MARKER = '<!--catalog:cards-->';
-const SOCIAL_MARKER = '<!--catalog:social-->';
+const SOCIAL_MARKER = /<!--catalog:social:(row|nav|list)-->/g;
 
 export function catalogPlugin() {
   let root;
@@ -34,7 +34,7 @@ export function catalogPlugin() {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        if (html.includes(SOCIAL_MARKER)) html = html.replace(SOCIAL_MARKER, renderSocial());
+        html = html.replace(SOCIAL_MARKER, (_, variant) => renderSocial(variant));
         if (!html.includes(CARDS_MARKER)) return html;
         return html.replace(CARDS_MARKER, renderHomeCards(loadCatalog(root).collections));
       },

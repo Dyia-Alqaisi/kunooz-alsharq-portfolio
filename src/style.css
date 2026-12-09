@@ -351,15 +351,41 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
   .grain, .scroll-cue i, .loader__mark { animation: none; }
 }
 
-/* Social links (footer) */
+/* Social links: icons in the top bar (tablet/desktop), a row in the first screen (phone),
+   named links in the visit section, and a row in the footer. */
 .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .social__link {
   display: grid; place-items: center; width: 44px; height: 44px;
   border: 1px solid var(--line); border-radius: 50%; color: var(--gold);
   transition: background 0.3s, color 0.3s, transform 0.3s, border-color 0.3s;
 }
-.social__link svg { width: 20px; height: 20px; }
+.social__link svg { width: 20px; height: 20px; flex: none; }
 .social__link:hover, .social__link:focus-visible {
   background: var(--gold); color: var(--bg); border-color: var(--gold); transform: translateY(-2px);
 }
 .social__link[aria-disabled="true"] { cursor: default; }
+
+.nav__links { flex: 1; justify-content: center; }
+.social--nav { gap: 4px; margin-inline-start: auto; }
+.social--nav .social__link { width: 40px; height: 40px; border-color: transparent; }
+.social--nav .social__link svg { width: 19px; height: 19px; }
+.nav--light .social--nav .social__link { color: var(--gold-3); }
+.nav--light .social--nav .social__link:hover { color: var(--cream); background: var(--gold-3); }
+
+.hero__copy .social, .page-head .social { display: none; }
+
+.follow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: -8px 0 32px; }
+.follow__label { color: var(--muted); min-width: 5.5em; font-size: 1.1rem; }
+.social--list { justify-content: flex-start; gap: 10px; }
+.social--list .social__link {
+  width: auto; height: 44px; padding-inline: 16px 18px; gap: 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; color: var(--gold-2); font-size: 0.95rem;
+}
+.social--list .social__link svg { color: var(--gold); }
+.social--list .social__link:hover svg { color: inherit; }
+
+@media (max-width: 640px) {
+  .social--nav { display: none; }
+  .hero__copy .social { display: flex; margin-top: 28px; }
+  .page-head .social { display: flex; justify-content: flex-start; margin-top: 18px; }
+}
