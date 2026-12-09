@@ -38,7 +38,8 @@ const sections = collections.map((c) => ({
   fields: [
     { name: 'collection', widget: 'hidden', default: c.slug },
     bilingual('name', 'اسم القطعة', 'مثال: خاتم سوليتير / Solitaire ring'),
-    { name: 'image', label: 'الصورة', widget: 'image', hint: 'صورة حقيقية للقطعة. تُصغَّر تلقائياً عند الرفع.' },
+    { name: 'images', label: 'الصور', widget: 'image', multiple: true, min: 1, max: 10,
+      hint: 'من 1 إلى 10 صور حقيقية. الصورة الأولى هي الصورة الرئيسية. تُصغَّر تلقائياً عند الرفع.' },
     { name: 'karat', label: 'العيار', widget: 'select', required: false,
       options: ['9', '10', '14', '18', '21', '22', '24'] },
     { name: 'weight', label: 'الوزن (غرام)', widget: 'string', required: false,
@@ -49,6 +50,34 @@ const sections = collections.map((c) => ({
     { name: 'sold', label: 'إخفاء القطعة (بيعت)', widget: 'boolean', default: false, required: false },
   ],
 }));
+
+// Home page: one cover photo per collection card. Names and taglines are editable;
+// collections can't be added or removed here (each one also needs its own page).
+const home = {
+  name: 'home',
+  label: 'الصفحة الرئيسية',
+  description: 'Home page collection cards',
+  files: [{
+    name: 'covers',
+    label: 'أغلفة المجموعات',
+    file: 'content/collections.json',
+    format: 'json',
+    editor: { preview: false },
+    fields: [{
+      name: 'collections', label: 'المجموعات', widget: 'list', root: true,
+      allow_add: false, allow_remove: false, allow_reorder: false, collapsed: true,
+      summary: '{{name.ar}}', thumbnail: 'cover',
+      fields: [
+        { name: 'slug', widget: 'hidden' },
+        { name: 'order', widget: 'hidden' },
+        bilingual('name', 'اسم المجموعة', ''),
+        bilingual('tagline', 'الوصف القصير', ''),
+        { name: 'cover', label: 'صورة الغلاف', widget: 'image', required: false,
+          hint: 'إذا تُركت فارغة، تظهر الصورة الرئيسية لأول قطعة في المجموعة.' },
+      ],
+    }],
+  }],
+};
 
 init({
   config: {
@@ -67,6 +96,6 @@ init({
         },
       },
     },
-    collections: sections,
+    collections: [home, ...sections],
   },
 });

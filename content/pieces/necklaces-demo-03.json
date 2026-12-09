@@ -4,7 +4,7 @@
   "name": { "ar": "قلادة ليرة إنجليزية", "en": "English lira necklace" },
   "karat": "21",
   "weight": "16.8",
-  "image": "catalog/necklaces-demo-03.png",
+  "images": ["catalog/necklaces-demo-03.png"],
   "alt": { "ar": "صورة تجريبية – قلادة ليرة إنجليزية", "en": "Demo image – English lira necklace" },
   "order": 3
 }

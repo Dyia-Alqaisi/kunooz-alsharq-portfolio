@@ -4,7 +4,7 @@
   "name": { "ar": "خاتم فراشة", "en": "Butterfly ring" },
   "karat": "21",
   "weight": "2.8",
-  "image": "catalog/rings-demo-04.png",
+  "images": ["catalog/rings-demo-04.png"],
   "alt": { "ar": "صورة تجريبية – خاتم فراشة", "en": "Demo image – Butterfly ring" },
   "order": 4
 }

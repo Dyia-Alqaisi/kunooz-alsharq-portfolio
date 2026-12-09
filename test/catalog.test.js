@@ -78,3 +78,20 @@ test('accepts a piece saved from the admin page', () => {
   assert.equal(c.pieces[0].alt, null);
   assert.throws(() => validateCatalog(cols, [{ file: 'x.json', data: { collection: 'rings', name: { ar: 'a', en: 'b' }, image: '//evil.example/catalog/x.jpg' } }]), /image/);
 });
+
+test('several photos per piece, collection covers', () => {
+  const c = validateCatalog(
+    [{ ...cols[0], cover: '/catalog/cover.webp' }, cols[1]],
+    [piece({ images: ['/catalog/a.webp', 'catalog/b.webp'] }), piece({ id: 'set-001', collection: 'sets', image: 'catalog/s.jpg' })],
+  );
+  assert.deepEqual(c.pieces.find((p) => p.id === 'ring-001').images, ['catalog/a.webp', 'catalog/b.webp']);
+  assert.equal(c.collections[0].cover, 'catalog/cover.webp');
+  const home = renderHomeCards(c.collections, c.pieces);
+  assert.match(home, /src="catalog\/cover\.webp"/);   // cover wins
+  assert.match(home, /src="catalog\/s\.jpg"/);        // no cover: first piece photo
+  const page = renderCollectionPage(c.collections[0], c);
+  assert.match(page, /data-gallery="\.\.\/\.\.\/catalog\/a\.webp\|\.\.\/\.\.\/catalog\/b\.webp"/);
+  assert.throws(() => validateCatalog(cols, [piece({ images: Array(11).fill('catalog/a.jpg') })]), /at most 10/);
+  assert.throws(() => validateCatalog(cols, [piece({ images: ['catalog/a.jpg', 'javascript:x'] })]), /images\[1\]/);
+  assert.throws(() => validateCatalog([{ ...cols[0], cover: 'https://evil.example/x.jpg' }], []), /cover/);
+});

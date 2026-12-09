@@ -4,7 +4,7 @@
   "name": { "ar": "سلسال كارتير", "en": "Cartier chain" },
   "karat": "18",
   "weight": "7.2",
-  "image": "catalog/necklaces-demo-02.png",
+  "images": ["catalog/necklaces-demo-02.png"],
   "alt": { "ar": "صورة تجريبية – سلسال كارتير", "en": "Demo image – Cartier chain" },
   "order": 2
 }

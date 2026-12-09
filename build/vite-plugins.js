@@ -58,7 +58,8 @@ export function catalogPlugin() {
       handler(html) {
         html = html.replace(SOCIAL_MARKER, (_, variant) => renderSocial(variant));
         if (!html.includes(CARDS_MARKER)) return html;
-        return html.replace(CARDS_MARKER, renderHomeCards(loadCatalog(root).collections));
+        const { collections, pieces } = loadCatalog(root);
+        return html.replace(CARDS_MARKER, renderHomeCards(collections, pieces));
       },
     },
     configureServer(server) {

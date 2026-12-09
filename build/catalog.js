@@ -30,6 +30,15 @@ function bilingual(v, where, max, optional = false) {
   return { ar: text(v.ar, `${where}.ar`, max), en: text(v.en, `${where}.en`, max) };
 }
 
+// Image paths: catalog/<file>. The admin page saves /catalog/<file>; both are accepted.
+const MAX_IMAGES = 10;
+function imagePath(v, where, imageExists) {
+  const img = typeof v === 'string' ? v.replace(/^\//, '') : v;
+  if (typeof img !== 'string' || !IMAGE.test(img) || img.includes('..')) throw new Error(`${where}: must look like catalog/name.jpg`);
+  if (!imageExists(img)) throw new Error(`${where}: public/${img} not found`);
+  return img;
+}
+
 export function validateCatalog(rawCollections, rawPieces, { imageExists = () => true } = {}) {
   if (!Array.isArray(rawCollections) || !rawCollections.length) throw new Error('collections.json: must be a non-empty list');
   const seen = new Set();
@@ -43,6 +52,7 @@ export function validateCatalog(rawCollections, rawPieces, { imageExists = () =>
       order: Number.isFinite(c.order) ? c.order : i,
       name: bilingual(c.name, `${where}.name`, 60),
       tagline: bilingual(c.tagline, `${where}.tagline`, 200),
+      cover: blank(c.cover) ? null : imagePath(c.cover, `${where}.cover`, imageExists),
     };
   }).sort((a, b) => a.order - b.order);
 
@@ -54,15 +64,16 @@ export function validateCatalog(rawCollections, rawPieces, { imageExists = () =>
     // Pieces saved from the admin page have no id: the file name is the id.
     // Images saved there are root-relative (/catalog/x.webp); pages use catalog/x.webp.
     p = { ...p, id: p.id ?? file?.replace(/\.json$/, '') };
-    if (typeof p.image === 'string') p.image = p.image.replace(/^\//, '');
     for (const k of ['karat', 'weight', 'order']) if (blank(p[k])) p[k] = null;
     if (typeof p.id !== 'string' || !SLUG.test(p.id) || p.id.length > 60) throw new Error(`${where}.id: lowercase letters, digits and dashes only`);
     if (file && file !== `${p.id}.json`) throw new Error(`${where}: file name must be ${p.id}.json`);
     if (ids.has(p.id)) throw new Error(`${where}.id: "${p.id}" is used twice`);
     ids.add(p.id);
     if (!seen.has(p.collection)) throw new Error(`${where}.collection: "${p.collection}" is not in collections.json`);
-    if (typeof p.image !== 'string' || !IMAGE.test(p.image) || p.image.includes('..')) throw new Error(`${where}.image: must look like catalog/name.jpg`);
-    if (!imageExists(p.image)) throw new Error(`${where}.image: public/${p.image} not found`);
+    // Photos: `images` (list, first = main photo) from the admin page, or a single `image`.
+    const rawImages = Array.isArray(p.images) && p.images.length ? p.images : [p.image];
+    if (rawImages.length > MAX_IMAGES) throw new Error(`${where}.images: at most ${MAX_IMAGES} photos`);
+    const images = rawImages.map((img, i) => imagePath(img, `${where}.image${rawImages.length > 1 ? `s[${i}]` : ''}`, imageExists));
     if (p.karat != null && !KARAT.test(String(p.karat))) throw new Error(`${where}.karat: one of 9, 10, 14, 18, 21, 22, 24`);
     if (p.weight != null && !WEIGHT.test(String(p.weight))) throw new Error(`${where}.weight: grams, e.g. 3.25`);
     if (p.sold != null && typeof p.sold !== 'boolean') throw new Error(`${where}.sold: true or false`);
@@ -71,7 +82,8 @@ export function validateCatalog(rawCollections, rawPieces, { imageExists = () =>
       collection: p.collection,
       name: bilingual(p.name, `${where}.name`, 80),
       alt: bilingual(p.alt, `${where}.alt`, 160, true),
-      image: p.image,
+      image: images[0],
+      images,
       karat: p.karat != null ? String(p.karat) : null,
       weight: p.weight != null ? String(p.weight) : null,
       sold: p.sold === true,
@@ -111,14 +123,21 @@ const LOGO_SYMBOL = `<svg class="sr-symbols" width="0" height="0" aria-hidden="t
     </symbol>
   </svg>`;
 
-export function renderHomeCards(collections) {
-  return collections.map((c) => `
+// Card photo: the collection's cover, else the first piece's main photo, else a placeholder.
+export function renderHomeCards(collections, pieces = []) {
+  return collections.map((c) => {
+    const img = c.cover ?? pieces.find((p) => p.collection === c.slug)?.image;
+    const media = img
+      ? `<div class="card__media card__media--photo"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" width="800" height="1000" /></div>`
+      : '<div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>';
+    return `
         <a class="card" data-card href="collections/${c.slug}/">
-          <div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>
+          ${media}
           ${bi('h3', c.name, 'card__title')}
           ${bi('p', c.tagline, 'card__text')}
           <span class="card__more" data-i18n="col.more">تصفّح المجموعة</span>
-        </a>`).join('');
+        </a>`;
+  }).join('');
 }
 
 // ---------- Social links ----------
@@ -163,6 +182,9 @@ function renderPiece(p) {
         <li class="piece">
           <figure class="piece__media">
             <img src="../../${esc(p.image)}" alt="${esc(alt.ar)}" data-alt-en="${esc(alt.en)}" loading="lazy" decoding="async" width="800" height="1000" />
+            ${p.images.length > 1 ? `<button class="piece__more" type="button" data-gallery="${esc(p.images.map((i) => `../../${i}`).join('|'))}" aria-label="${p.images.length} photos">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>${p.images.length}
+            </button>` : ''}
           </figure>
           ${bi('h2', p.name, 'piece__name')}
           ${meta ? `<p class="piece__meta">${meta}</p>` : ''}

@@ -4,7 +4,7 @@
   "name": { "ar": "إسوارة كارتير", "en": "Cartier-style bracelet" },
   "karat": "18",
   "weight": "11.6",
-  "image": "catalog/bracelets-demo-02.png",
+  "images": ["catalog/bracelets-demo-02.png"],
   "alt": { "ar": "صورة تجريبية – إسوارة كارتير", "en": "Demo image – Cartier-style bracelet" },
   "order": 2
 }

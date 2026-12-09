@@ -4,7 +4,7 @@
   "name": { "ar": "حلق دمعة", "en": "Teardrop earrings" },
   "karat": "21",
   "weight": "3.8",
-  "image": "catalog/earrings-demo-01.png",
+  "images": ["catalog/earrings-demo-01.png"],
   "alt": { "ar": "صورة تجريبية – حلق دمعة", "en": "Demo image – Teardrop earrings" },
   "order": 1
 }

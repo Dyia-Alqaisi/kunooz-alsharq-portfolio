@@ -4,7 +4,7 @@
   "name": { "ar": "دبلتين ذهب أصفر سادة", "en": "Plain yellow-gold band pair" },
   "karat": "21",
   "weight": "9.6",
-  "image": "catalog/wedding-bands-demo-01.png",
+  "images": ["catalog/wedding-bands-demo-01.png"],
   "alt": { "ar": "صورة تجريبية – دبلتين ذهب أصفر سادة", "en": "Demo image – Plain yellow-gold band pair" },
   "order": 1
 }

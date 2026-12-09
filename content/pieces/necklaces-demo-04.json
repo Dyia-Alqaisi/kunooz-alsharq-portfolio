@@ -4,7 +4,7 @@
   "name": { "ar": "تعليقة قلب ألماس", "en": "Diamond heart pendant" },
   "karat": "18",
   "weight": "3.1",
-  "image": "catalog/necklaces-demo-04.png",
+  "images": ["catalog/necklaces-demo-04.png"],
   "alt": { "ar": "صورة تجريبية – تعليقة قلب ألماس", "en": "Demo image – Diamond heart pendant" },
   "order": 4
 }
