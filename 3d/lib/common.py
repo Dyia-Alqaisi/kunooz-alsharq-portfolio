@@ -3,8 +3,9 @@
 Conventions (all models):
 - Units are millimetres (1 Blender unit = 1 mm); the web viewer rescales.
 - Blender is Z-up; the glTF exporter turns Blender Z into web Y (up).
-- Every mesh uses one of two materials, named "Gold" and "Diamond". The web
-  viewer replaces them with its own tuned materials, so only the names matter.
+- Every mesh uses one of three materials: "Gold", "Diamond" (a large stone, ray traced
+  on the web) or "Melee" (small accent stones, cheaper shading). The web viewer
+  replaces them with its own tuned materials, so only the names matter.
 """
 import math
 import sys
@@ -33,7 +34,7 @@ def material(name):
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
-    if name == 'Gold':
+    if name == 'Gold' or name.startswith('Gold'):
         bsdf.inputs['Base Color'].default_value = (1.0, 0.71, 0.29, 1)
         bsdf.inputs['Metallic'].default_value = 1.0
         bsdf.inputs['Roughness'].default_value = 0.14
@@ -160,7 +161,68 @@ def sphere(name, center, radius, mat='Gold', segments=16):
     return mesh_object(name, bm, mat)
 
 
-def round_brilliant(name, diameter, center=Vector((0, 0, 0))):
+def band_mesh(name, r_mid, half_t, half_w, around=256, prof=64, a0=0.0, a1=2 * math.pi,
+              exponent=0.5, dome=0.0, disp=None, mat='Gold', axis='Y', uv_repeat=0):
+    """A ring band around the Y axis (angle 0 at +Z), closed when a0..a1 is a full turn.
+    Cross-section: superellipse (exponent<1 = flatter sides) with an optional outer dome.
+    `disp(th, y, outer)` returns a radial offset in mm (engraving, channels...); `outer` is 0..1
+    (1 on the outside face) so patterns can be limited to the visible surface.
+    uv_repeat > 0 adds UVs for a tiling relief map: u = tiles around the band, v = 0.1..0.9
+    across the outer face (inner faces get v = 0.02, a plain strip of the map)."""
+    bm = bmesh.new()
+    full = abs((a1 - a0) - 2 * math.pi) < 1e-6
+    n_th = around if full else around + 1
+    rows = []
+    for i in range(n_th):
+        th = a0 + (a1 - a0) * i / around
+        row = []
+        for j in range(prof):
+            p = 2 * math.pi * j / prof
+            c, s_ = math.cos(p), math.sin(p)
+            r = half_t * math.copysign(abs(c) ** exponent, c)
+            y = half_w * math.copysign(abs(s_) ** exponent, s_)
+            outer = max(0.0, c)
+            r += dome * outer * (1 - (y / half_w) ** 2)
+            if disp:
+                r += disp(th, y, outer)
+            rad = r_mid + r
+            row.append(bm.verts.new((rad * math.sin(th), y, rad * math.cos(th))))
+        rows.append(row)
+    segs = around if full else around
+    uv = bm.loops.layers.uv.new('UVMap') if uv_repeat else None
+
+    def uv_of(i, j):
+        p = 2 * math.pi * j / prof
+        c, s_ = math.cos(p), math.sin(p)
+        y = math.copysign(abs(s_) ** exponent, s_)
+        v = 0.1 + 0.8 * (y + 1) / 2 if c > 0.05 else 0.02
+        return (uv_repeat * i / around, v)
+
+    for i in range(segs):
+        a, b = rows[i], rows[(i + 1) % n_th]
+        for j in range(prof):
+            k = (j + 1) % prof
+            f = bm.faces.new((a[j], a[k], b[k], b[j]))
+            if uv:
+                for loop, (ii, jj) in zip(f.loops, ((i, j), (i, k), (i + 1, k), (i + 1, j))):
+                    loop[uv].uv = uv_of(ii, jj)
+    if not full:
+        bm.faces.new(list(reversed(rows[0])))
+        bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)   # outward-facing, whatever the winding
+    bm.normal_update()
+    return mesh_object(name, bm, mat)
+
+
+def place(ob, loc=(0, 0, 0), rot_deg=(0, 0, 0)):
+    """Move/rotate an object and bake the transform into its mesh."""
+    from mathutils import Euler
+    m = Matrix.Translation(Vector(loc)) @ Euler([math.radians(a) for a in rot_deg], 'XYZ').to_matrix().to_4x4()
+    ob.data.transform(m)
+    return ob
+
+
+def round_brilliant(name, diameter, center=Vector((0, 0, 0)), mat='Diamond'):
     """A real round-brilliant cut (57 facets) made by slicing a block with facet planes.
 
     Ideal-cut proportions: table 56%, crown angle 34.5 deg, pavilion angle 40.8 deg,
@@ -205,7 +267,15 @@ def round_brilliant(name, diameter, center=Vector((0, 0, 0))):
 
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.translate(bm, verts=bm.verts, vec=center)
-    return mesh_object(name, bm, 'Diamond', smooth=False)
+    return mesh_object(name, bm, mat, smooth=False)
+
+
+def stone_at(name, diameter, pos, normal, mat='Melee'):
+    """A round brilliant whose table faces `normal`, girdle centre at `pos`."""
+    ob = round_brilliant(name, diameter, mat=mat)
+    q = Vector((0, 0, 1)).rotation_difference(Vector(normal).normalized())
+    ob.data.transform(Matrix.Translation(Vector(pos)) @ q.to_matrix().to_4x4())
+    return ob
 
 
 def join(objects, name):
@@ -229,12 +299,12 @@ def merge_by_material(name):
         join(obs, f'{name}_{mat}')
 
 
-def export_glb(path):
+def export_glb(path, texcoords=False):
     bpy.ops.export_scene.gltf(
         filepath=path, export_format='GLB', export_apply=True, export_yup=True,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
         export_draco_position_quantization=14, export_draco_normal_quantization=10,
-        export_materials='EXPORT', export_texcoords=False, export_normals=True,
+        export_materials='EXPORT', export_texcoords=texcoords, export_normals=True,
     )
 
 

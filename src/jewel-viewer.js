@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { patternNormalMap } from './jewel-patterns.js';
 
 // Shared look for every jewellery model: one studio, one gold, one diamond.
 // Models come from Blender (3d/models/*.py) with materials named "Gold" and "Diamond".
@@ -153,19 +154,62 @@ export function diamondMaterial(cube, geometry) {
   });
 }
 
+/** Small accent stones (pavé, channel): no inner trace, just a facet-sharp reflection plus a
+ *  refracted bounce off an approximate pavilion. Cheap enough for dozens of stones. */
+export function meleeMaterial(cube) {
+  return new THREE.ShaderMaterial({
+    uniforms: { envCube: { value: cube } },
+    vertexShader: /* glsl */`
+      varying vec3 vWorld;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWorld = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform samplerCube envCube;
+      varying vec3 vWorld;
+      void main() {
+        vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+        vec3 d = normalize(vWorld - cameraPosition);
+        if (dot(n, d) > 0.0) n = -n;
+        float f0 = 0.172;
+        float fr = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(-d, n), 0.0, 1.0), 5.0);
+        vec3 inner = reflect(refract(d, n, 1.0 / 2.417), -n);
+        vec3 col = textureLod(envCube, reflect(d, n), 0.0).rgb * fr
+                 + textureLod(envCube, normalize(inner), 0.0).rgb * (1.0 - fr) * 0.9;
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
 let loader;
 export function loadJewel(url, studio, decoderPath) {
   if (!loader) loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(decoderPath));
   const gold = goldMaterial(studio.env);
+  const melee = meleeMaterial(studio.cube);
   return loader.loadAsync(url).then((gltf) => {
     const root = gltf.scene;
     root.traverse((o) => {
       if (!o.isMesh) return;
-      if (/diamond/i.test(o.material.name)) {
+      if (/melee/i.test(o.material.name)) {
+        o.material = melee;
+      } else if (/diamond/i.test(o.material.name)) {
         o.material = diamondMaterial(studio.cube, o.geometry);
         o.onBeforeRender = () => o.material.uniforms.localToWorld.value.setFromMatrix4(o.matrixWorld);
       } else {
-        o.material = gold;
+        // "Gold_<pattern>": gold with an engraved relief drawn in the browser
+        const pattern = /^gold_(\w+)/i.exec(o.material.name)?.[1];
+        const map = pattern && patternNormalMap(pattern.toLowerCase());
+        if (map) {
+          o.material = gold.clone();
+          o.material.normalMap = map;
+          o.material.normalScale = new THREE.Vector2(0.9, 0.9);
+        } else {
+          o.material = gold;
+        }
       }
     });
     // centre and normalise to unit size so every piece frames the same way

@@ -47,6 +47,12 @@ resize();
 loadJewel(`../out/${model}.glb?v=${Date.now()}`, studio, '/node_modules/three/examples/jsm/libs/draco/gltf/')
   .then((jewel) => {
     scene.add(jewel);
+    // frame by the bounding sphere so every piece fills the view the same way
+    const sphere = new THREE.Box3().setFromObject(jewel).getBoundingSphere(new THREE.Sphere());
+    const dist = sphere.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.02;
+    camera.position.sub(controls.target).setLength(dist).add(sphere.center);
+    controls.target.copy(sphere.center);
+    controls.update();
     window.__ready = true;
   })
   .catch((e) => { document.getElementById('label').textContent = `${model}: not built yet (${e.message})`; window.__ready = true; });
