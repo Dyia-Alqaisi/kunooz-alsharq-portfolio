@@ -15,18 +15,18 @@ import common as C  # noqa: E402
 
 
 def his():
-    rin, t, w = 9.5, 1.9, 5.0
+    rin, t, w = 9.5, 1.55, 5.0
 
     def grooves(th, y, outer):
         g = sum(math.exp(-((y - yc) / 0.11) ** 2) for yc in (-1.35, 1.35))
         return -0.12 * g * outer
 
     return C.band_mesh('his', rin + t / 2, t / 2, w / 2, around=320, prof=96,
-                       exponent=0.35, dome=0.28, disp=grooves)
+                       exponent=0.35, dome=0.2, disp=grooves)
 
 
 def hers():
-    rin, t, w = 8.2, 1.7, 3.2
+    rin, t, w = 8.2, 1.45, 3.2
     r_mid = rin + t / 2
     span = math.radians(58)          # channel runs +-58 deg across the top
 
@@ -34,12 +34,12 @@ def hers():
         a = abs(math.atan2(math.sin(th), math.cos(th)))
         along = 1 - min(1.0, max(0.0, (a - span) / math.radians(5)))   # soft ends
         across = math.exp(-(y / 0.78) ** 8)                             # flat-bottomed channel
-        return -0.48 * along * across * outer
+        return -0.42 * along * across * outer
 
     band = C.band_mesh('hers', r_mid, t / 2, w / 2, around=320, prof=96,
                        exponent=0.4, dome=0.18, disp=channel)
     stones = []
-    d = 1.3
+    d = 1.15
     top = r_mid + t / 2 + 0.18 - 0.48            # channel floor
     n = 13
     step = 2 * span / (n - 0.6)
@@ -59,7 +59,7 @@ def main():
     # interlocked: hers is threaded through his, turned 90 deg and tipped toward the viewer
     for ob in parts:
         C.place(ob, rot_deg=(0, -50, 0))                       # spin the diamond channel toward the camera
-        C.place(ob, loc=(10.45, 0, 0), rot_deg=(0, 0, 90))      # hers' centre sits on his band
+        C.place(ob, loc=(10.3, 0, 0), rot_deg=(0, 0, 90))      # hers' centre sits on his band
     C.merge_by_material('wedding_bands')
     C.stats()
     C.export_glb(os.path.abspath(out))

@@ -15,8 +15,8 @@ RIN = 30.0   # 60 mm inner diameter: a typical adult bangle
 # (pattern material, width mm, thickness mm, tiles around, offset y, tilt x/z deg)
 BANGLES = [
     ('Gold_ogee', 7.0, 2.1, 16, 0.0, (0, 0, 0)),
-    ('Gold_rosette', 5.6, 2.0, 22, 6.9, (3, 0, 0)),
-    ('Gold_rope', 6.0, 2.1, 30, 13.1, (-2, 4, 0)),
+    ('Gold_rosette', 5.6, 2.0, 22, 7.9, (3, 0, 0)),
+    ('Gold_rope', 6.0, 2.1, 30, 15.2, (-2, 4, 0)),
 ]
 
 

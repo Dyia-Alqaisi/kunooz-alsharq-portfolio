@@ -41,7 +41,7 @@ const PATTERNS = {
   rope(u, y) {
     if (Math.abs(y) > 0.78) return borders(u, y, 4);
     const t = (((u * 2 + y * 0.7) % 1) + 1) % 1;
-    return 0.5 + 0.5 * Math.cos(2 * Math.PI * t) * (1 - smooth(0.6, 0.78, Math.abs(y)));
+    return 0.5 + 0.25 * Math.cos(2 * Math.PI * t) * (1 - smooth(0.6, 0.78, Math.abs(y)));
   },
 };
 
