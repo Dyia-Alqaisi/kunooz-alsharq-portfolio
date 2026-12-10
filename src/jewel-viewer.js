@@ -1,0 +1,180 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+// Shared look for every jewellery model: one studio, one gold, one diamond.
+// Models come from Blender (3d/models/*.py) with materials named "Gold" and "Diamond".
+
+const GOLD_21K = new THREE.Color().setRGB(1.0, 0.72, 0.32); // linear base colour (metal F0), warm 21k yellow
+
+/** Jewellery studio: near-black room with broad soft boxes and a few strips.
+ *  Broad sources give gold body colour; the dark gaps between them give it shape. */
+function studioScene({ bright = false } = {}) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color().setRGB(...(bright ? [0.13, 0.125, 0.12] : [0.04, 0.035, 0.03]));
+  const k = bright ? 0.6 : 1;          // the stone's world is dimmer overall but has more, smaller cards
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const add = ([x, y, z], [w, h], radiance, tint = 0xffffff) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(radiance * k), side: THREE.DoubleSide });
+    const m = new THREE.Mesh(plane, mat);
+    m.position.set(x, y, z);
+    m.scale.set(w, h, 1);
+    m.lookAt(0, 0, 0);               // face the jewel
+    scene.add(m);
+  };
+  add([-4, 4, 5], [6, 6], 6);          // key softbox, high left front
+  add([4.5, 1, 4], [4, 6], 2.6);       // fill, right
+  add([0, 6, 0], [7, 4], 4.5);         // overhead
+  add([0, 1, 6], [6, 1.2], 3);         // low front card: lifts the band faces
+  add([0, 2, -5], [0.5, 4], 8);        // rear strip: rim light on the far edge
+  add([-6, 0.5, -1], [0.55, 5], 7);    // side strips: long highlights along the band
+  add([6, 0.5, -1], [0.55, 5], 7);
+  add([0, -5, 2], [6, 2], 0.6, 0xffe6c4); // warm floor bounce so undersides are not dead
+  if (bright) {                        // white light tent for the stone: brilliance comes from what it reflects
+    // a ring of separate cards with dark gaps between them: bright/dark facet groups, not a white-out
+    // grey-to-white steps (not black/white) so neighbouring facets read as a coherent pattern
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      add([Math.cos(a) * 6, -2.5 + (i % 3) * 2.2, Math.sin(a) * 6], [1.6, 2.4], [5, 2.2, 3.4, 1.4][i % 4]);
+    }
+  }
+  return scene;
+}
+
+export function createStudio(renderer) {
+  const scene = studioScene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(scene, 0.015).texture;   // blurred mips: for gold
+  pmrem.dispose();
+  const cubeRT = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  new THREE.CubeCamera(0.1, 50, cubeRT).update(renderer, studioScene({ bright: true })); // sharp cube: for the diamond
+  return { env, cube: cubeRT.texture };
+}
+
+export function goldMaterial(env) {
+  return new THREE.MeshPhysicalMaterial({ color: GOLD_21K, metalness: 1, roughness: 0.21, envMap: env, envMapIntensity: 1 });
+}
+
+/** Facet planes (local space) of a flat-shaded convex stone: unique (normal, distance) pairs. */
+function facetPlanes(geometry) {
+  const pos = geometry.attributes.position;
+  const idx = geometry.index;
+  const planes = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const tri = idx ? idx.count / 3 : pos.count / 3;
+  for (let i = 0; i < tri; i++) {
+    const [i0, i1, i2] = idx ? [idx.getX(3 * i), idx.getX(3 * i + 1), idx.getX(3 * i + 2)] : [3 * i, 3 * i + 1, 3 * i + 2];
+    a.fromBufferAttribute(pos, i0); b.fromBufferAttribute(pos, i1); c.fromBufferAttribute(pos, i2);
+    const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+    if (n.lengthSq() < 1e-12) continue;
+    n.normalize();
+    const d = n.dot(a);
+    if (!planes.some((p) => p.n.dot(n) > 0.9995 && Math.abs(p.d - d) < 1e-3)) planes.push({ n, d });
+  }
+  return planes.map(({ n, d }) => new THREE.Vector4(n.x, n.y, n.z, d));
+}
+
+const MAX_PLANES = 128;
+
+/** Ray-traced diamond for a convex cut: refraction in, up to 6 internal bounces against the real
+ *  facet planes (with total internal reflection), Fresnel at every exit, per-channel IOR for fire. */
+export function diamondMaterial(cube, geometry) {
+  const planes = facetPlanes(geometry);
+  while (planes.length < MAX_PLANES) planes.push(new THREE.Vector4(0, 0, 0, 1e6));
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      envCube: { value: cube },
+      planes: { value: planes.slice(0, MAX_PLANES) },
+      ior: { value: new THREE.Vector3(2.411, 2.417, 2.428) },
+      boost: { value: 1.0 },
+      localToWorld: { value: new THREE.Matrix3() },
+    },
+    vertexShader: /* glsl */`
+      varying vec3 vPos;
+      varying vec3 vCam;
+      void main() {
+        vPos = position;
+        vCam = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      #define MAX_PLANES ${MAX_PLANES}
+      uniform samplerCube envCube;
+      uniform vec4 planes[MAX_PLANES];
+      uniform vec3 ior;
+      uniform float boost;
+      uniform mat3 localToWorld;
+      varying vec3 vPos;
+      varying vec3 vCam;
+
+      vec3 toWorld(vec3 d) { return normalize(localToWorld * d); }
+      vec3 env(vec3 dLocal) { return textureLod(envCube, toWorld(dLocal), 0.0).rgb; }
+      float fresnel(float cosI, float eta) {
+        float f0 = (eta - 1.0) / (eta + 1.0); f0 *= f0;
+        return f0 + (1.0 - f0) * pow(1.0 - clamp(cosI, 0.0, 1.0), 5.0);
+      }
+
+      float trace(vec3 p, vec3 d, vec3 n, float eta, int ch) {
+        vec3 dir = refract(d, n, 1.0 / eta);
+        float through = 1.0 - fresnel(dot(-d, n), eta);
+        float col = 0.0;
+        for (int bounce = 0; bounce < 6; bounce++) {
+          float tMin = 1e9; vec3 nh = vec3(0.0);
+          for (int j = 0; j < MAX_PLANES; j++) {
+            vec4 pl = planes[j];
+            float nd = dot(pl.xyz, dir);
+            if (nd > 1e-4) {
+              float t = (pl.w - dot(pl.xyz, p)) / nd;
+              if (t > 1e-4 && t < tMin) { tMin = t; nh = pl.xyz; }
+            }
+          }
+          p += dir * tMin;
+          vec3 outDir = refract(dir, -nh, eta);
+          if (dot(outDir, outDir) < 1e-6) { dir = reflect(dir, -nh); continue; }  // total internal reflection
+          float f = fresnel(dot(dir, nh), eta);
+          col += through * (1.0 - f) * env(outDir)[ch];
+          through *= f;
+          dir = reflect(dir, -nh);
+        }
+        return col + through * env(dir)[ch];
+      }
+
+      void main() {
+        vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
+        vec3 d = normalize(vPos - vCam);
+        if (dot(n, d) > 0.0) n = -n;
+        float fr = fresnel(dot(-d, n), ior.g);
+        vec3 refl = env(reflect(d, n));
+        vec3 inside = vec3(trace(vPos, d, n, ior.r, 0), trace(vPos, d, n, ior.g, 1), trace(vPos, d, n, ior.b, 2));
+        gl_FragColor = vec4((refl * fr + inside) * boost, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+let loader;
+export function loadJewel(url, studio, decoderPath) {
+  if (!loader) loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(decoderPath));
+  const gold = goldMaterial(studio.env);
+  return loader.loadAsync(url).then((gltf) => {
+    const root = gltf.scene;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (/diamond/i.test(o.material.name)) {
+        o.material = diamondMaterial(studio.cube, o.geometry);
+        o.onBeforeRender = () => o.material.uniforms.localToWorld.value.setFromMatrix4(o.matrixWorld);
+      } else {
+        o.material = gold;
+      }
+    });
+    // centre and normalise to unit size so every piece frames the same way
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    root.position.sub(box.getCenter(new THREE.Vector3()));
+    const pivot = new THREE.Group();
+    pivot.add(root);
+    pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+    return pivot;
+  });
+}

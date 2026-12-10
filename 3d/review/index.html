@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kunooz 3D review</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0906; color: #e6c88f; font: 14px system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #label { position: fixed; top: 14px; left: 18px; opacity: .8; }
+    #nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+    #nav a { color: inherit; border: 1px solid #c9a15e66; padding: 6px 14px; border-radius: 999px; text-decoration: none; }
+    #nav a.on { background: #c9a15e; color: #0b0906; }
+  </style>
+</head>
+<body>
+  <div id="label"></div>
+  <nav id="nav"></nav>
+  <canvas id="c"></canvas>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>
