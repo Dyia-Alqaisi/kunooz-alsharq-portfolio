@@ -178,7 +178,6 @@ main { position: relative; }
 .cards {
   display: grid; gap: clamp(16px, 2vw, 28px);
   grid-template-columns: repeat(3, minmax(0, 1fr)); /* 6 collections: 3 x 2 */
-  perspective: 1200px;
 }
 .card {
   border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
@@ -431,7 +430,9 @@ html[dir='rtl'] .viewer__prev, html[dir='rtl'] .viewer__next { transform: transl
 @media (max-width: 640px) { .viewer__prev, .viewer__next { display: none; } } /* swipe on phones */
 
 /* Collection cover photos on the home page cards */
-.card__media--photo { padding: 0; }
+/* Square frame on every screen and object-fit: contain, so the whole photo always shows (never cropped).
+   Any non-square upload sits on a dark backdrop that matches the covers' black. */
+.card__media--photo { padding: 0; aspect-ratio: 1 / 1; background: #070504; }
 .card__media--photo::before { display: none; }
-.card__media--photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
+.card__media--photo img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.8s cubic-bezier(.2, .7, .2, 1); }
 a.card:hover .card__media--photo img { transform: scale(1.04); }

@@ -163,9 +163,10 @@ gsap.utils.toArray('[data-reveal]').forEach((el) => {
   });
 });
 
+// Cards rise in flat (no 3D tilt) and always end exactly in place, so the row stays aligned.
 gsap.from('[data-card]', {
-  y: 90, opacity: 0, rotateX: -18, duration: 1.2, ease: 'power3.out', stagger: 0.12,
-  scrollTrigger: { trigger: '.cards', start: 'top 85%' },
+  y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity',
+  scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
 
 // Bridal headline scales in as the ring takes centre stage
