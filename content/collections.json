@@ -2,37 +2,79 @@
   {
     "slug": "wedding-bands",
     "order": 1,
-    "name": { "ar": "الدبل", "en": "Wedding Bands" },
-    "tagline": { "ar": "دبل خطوبة وزواج للعروسين بتصاميم تدوم", "en": "Engagement and wedding bands for the couple, in designs that last" }
+    "name": {
+      "ar": "الدبل",
+      "en": "Wedding Bands"
+    },
+    "tagline": {
+      "ar": "دبل خطوبة وزواج للعروسين بتصاميم تدوم",
+      "en": "Engagement and wedding bands for the couple, in designs that last"
+    },
+    "cover": "/catalog/20261210-a23ef2596a75.webp"
   },
   {
     "slug": "rings",
     "order": 2,
-    "name": { "ar": "الخواتم", "en": "Rings" },
-    "tagline": { "ar": "خواتم خطوبة ومناسبات بتفاصيل دقيقة", "en": "Engagement and occasion rings with fine detail" }
+    "name": {
+      "ar": "الخواتم",
+      "en": "Rings"
+    },
+    "tagline": {
+      "ar": "خواتم خطوبة ومناسبات بتفاصيل دقيقة",
+      "en": "Engagement and occasion rings with fine detail"
+    },
+    "cover": ""
   },
   {
     "slug": "sets",
     "order": 3,
-    "name": { "ar": "الأطقم", "en": "Sets" },
-    "tagline": { "ar": "أطقم عرائس ومناسبات تليق بلحظتك", "en": "Bridal and occasion sets worthy of your moment" }
+    "name": {
+      "ar": "الأطقم",
+      "en": "Sets"
+    },
+    "tagline": {
+      "ar": "أطقم عرائس ومناسبات تليق بلحظتك",
+      "en": "Bridal and occasion sets worthy of your moment"
+    },
+    "cover": ""
   },
   {
     "slug": "bracelets",
     "order": 4,
-    "name": { "ar": "الأساور", "en": "Bracelets" },
-    "tagline": { "ar": "أساور ومباريم بنقوش شرقية وعصرية", "en": "Bracelets and bangles in Eastern and modern patterns" }
+    "name": {
+      "ar": "الأساور",
+      "en": "Bracelets"
+    },
+    "tagline": {
+      "ar": "أساور ومباريم بنقوش شرقية وعصرية",
+      "en": "Bracelets and bangles in Eastern and modern patterns"
+    },
+    "cover": ""
   },
   {
     "slug": "necklaces",
     "order": 5,
-    "name": { "ar": "القلائد", "en": "Necklaces" },
-    "tagline": { "ar": "سلاسل وقلائد وتعاليق للإطلالة اليومية والسهرات", "en": "Chains, necklaces and pendants for every day and every evening" }
+    "name": {
+      "ar": "القلائد",
+      "en": "Necklaces"
+    },
+    "tagline": {
+      "ar": "سلاسل وقلائد وتعاليق للإطلالة اليومية والسهرات",
+      "en": "Chains, necklaces and pendants for every day and every evening"
+    },
+    "cover": ""
   },
   {
     "slug": "earrings",
     "order": 6,
-    "name": { "ar": "الحلق", "en": "Earrings" },
-    "tagline": { "ar": "حلق ناعم وفخم لكل إطلالة", "en": "Delicate and luxurious earrings for every look" }
+    "name": {
+      "ar": "الحلق",
+      "en": "Earrings"
+    },
+    "tagline": {
+      "ar": "حلق ناعم وفخم لكل إطلالة",
+      "en": "Delicate and luxurious earrings for every look"
+    },
+    "cover": ""
   }
 ]
