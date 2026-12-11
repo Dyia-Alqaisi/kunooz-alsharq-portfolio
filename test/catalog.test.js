@@ -61,9 +61,10 @@ test('home cards link to every collection page', () => {
 });
 
 test('CSP blocks inline and third-party scripts', () => {
-  assert.match(CSP, /script-src 'self'(;|$)/);
+  // only our own scripts; WebAssembly is allowed for the Draco decoder (3D card models)
+  assert.match(CSP, /script-src 'self' 'wasm-unsafe-eval'(;|$)/);
   assert.match(CSP, /object-src 'none'/);
-  assert.doesNotMatch(CSP, /unsafe-inline|unsafe-eval/);
+  assert.doesNotMatch(CSP, /unsafe-inline|'unsafe-eval'/);
 });
 
 test('accepts a piece saved from the admin page', () => {

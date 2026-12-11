@@ -6,7 +6,9 @@ import { generatePages, loadCatalog, renderHomeCards, renderSocial } from './cat
 // frame-ancestors / HSTS can't be set from a <meta>; they live in public/_headers.
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // wasm-unsafe-eval + blob workers: the Draco decoder that unpacks the 3D card models
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "worker-src 'self' blob:",
   "style-src 'self' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data:",

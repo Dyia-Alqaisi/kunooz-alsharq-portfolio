@@ -169,6 +169,17 @@ gsap.from('[data-card]', {
   scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
 
+// 3D pieces on the collection cards: code + models load only when the grid comes near
+const cardGrid = document.querySelector('.cards');
+if (cardGrid) {
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    import('./card-jewels.js').then((m) => m.initCardJewels(cardGrid, { reduceMotion }));
+  }, { rootMargin: '600px 0px' });
+  near.observe(cardGrid);
+}
+
 // Bridal headline scales in as the ring takes centre stage
 gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
   scale: 1, letterSpacing: '0em', ease: 'none',
