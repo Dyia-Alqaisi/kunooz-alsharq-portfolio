@@ -6,7 +6,6 @@ import { createStudio, loadJewel } from './jewel-viewer.js';
 // GL context. The cover photo stays underneath as the fallback: it is hidden only once that
 // card's model has loaded, and never on browsers without WebGL.
 
-const BG = new THREE.Color('#070504');           // same as .card__media--photo
 const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
 const SPIN_HOVER = 1.4;
@@ -34,7 +33,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.setScissorTest(true);
-  renderer.setClearColor(BG, 1);
+  renderer.setClearColor(0x000000, 0);   // transparent: the card's CSS backdrop shows through
 
   const studio = createStudio(renderer);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
@@ -83,9 +82,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     gridRect = canvas.getBoundingClientRect();
     renderer.setScissor(0, 0, gridRect.width, gridRect.height);
     renderer.setViewport(0, 0, gridRect.width, gridRect.height);
-    renderer.setClearColor(0x000000, 0);
     renderer.clear();
-    renderer.setClearColor(BG, 1);
 
     for (const c of cards) {
       if (!c.jewel) continue;
