@@ -30,9 +30,8 @@ initI18n((lang) => {
   ScrollTrigger.refresh();
 });
 
-document.getElementById('map-link').href =
-  'https://www.google.com/maps/search/?api=1&query=' +
-  encodeURIComponent('صيدلية فداء ماركا الشمالية عمان');
+// The shop's own Google Maps listing (Marka Al-Shamaliya, 31.9803, 35.9855).
+document.getElementById('map-link').href = 'https://maps.google.com/?cid=3862621503592532739';
 
 // ---------- Smooth scroll ----------
 let lenis = null;
