@@ -1,4 +1,4 @@
-name: Verify published wedding bands preview
+name: Verify live Cuban set and wedding bands
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -15,6 +15,11 @@ jobs:
           fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
           fetch "$root" original.html
           fetch "${root}preview/" preview.html
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
+          fetch "${root}preview/3d/stills/sets.webp" set.webp
+          fetch "${root}preview/collections/sets/" sets.html
+          fetch "${root}preview/3d/sets.glb" set.glb
+          echo '51a5cadf2dcfc00ab248670ec51f64d468399c0cae7bb59f777f7426f9f3fffe  set.glb' | sha256sum -c -
           grep -E 'wedding-bands|src=.*/assets/main-' original.html preview.html | cut -c1-250 || true
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' preview.html
           fetch "${root}preview/3d/stills/wedding-bands.webp" still.webp
