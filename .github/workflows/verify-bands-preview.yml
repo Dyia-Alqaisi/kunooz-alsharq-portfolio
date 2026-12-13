@@ -27,9 +27,9 @@ jobs:
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/necklaces.webp' preview.html
           fetch "${root}preview/collections/necklaces/" necklaces.html
           fetch "${root}preview/3d/necklaces.glb" necklace.glb
-          echo 'b2d5c6c7246730bb5662023f2c6e438fd2d711e2cca281698e509a513cda23cd  necklace.glb' | sha256sum -c -
+          echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  necklace.glb' | sha256sum -c -
           fetch "${root}preview/3d/stills/necklaces.webp" necklace.webp
-          echo '9bf858ded4d27e03efadcec55cc34cc3b25602207013de88c2ce7b58aae726df  necklace.webp' | sha256sum -c -
+          echo '64bc125d8e51a3ab7a9cb73a3f109b0566225a16f0bbda47cf329606ac51e3ff  necklace.webp' | sha256sum -c -
           fetch "${root}preview/3d/rings.glb" ring.glb
           echo 'bb973e185a7b72fb23091391dc2252456bc8016fd1763ab56b29f84042126f8f  ring.glb' | sha256sum -c -
           grep -E 'wedding-bands|src=.*/assets/main-' original.html preview.html | cut -c1-250 || true
