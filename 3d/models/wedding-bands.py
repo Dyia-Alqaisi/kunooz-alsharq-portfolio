@@ -205,11 +205,60 @@ def make_piece(k, name, center, bearing, slope):
         obj.matrix_world = world
     bpy.context.view_layer.update()
 
+def velvet_pad(name, x, y, height, radius, bearing, flat=False):
+    """Rounded velvet plinth with a recessed seat and contact shade in the U channel."""
+    rows = [(radius-1.1, 0), (radius-.65, .08), (radius-.38, .27),
+            (radius-.34, .43), (radius-.47, .54), (radius-.23, .65),
+            (radius-.06, .88), (radius, 1.2), (radius, height-.87),
+            (radius-.06, height-.55), (radius-.25, height-.26),
+            (radius-.53, height-.09)]
+    rows.extend((r, height) for r in np.linspace(radius-.9, .04, 40))
+    points, faces, shade = [], [], []
+    sides = 96
+    for j,(r,z) in enumerate(rows):
+        for i in range(sides):
+            a = tau*i/sides
+            u,v = r*sin(a),-r*cos(a)
+            if flat:
+                contact = np.exp(-((r-9.58)/1.35)**2)
+                inset = .13*contact
+            else:
+                # The lower edge of each upright band rests in a padded slot.
+                contact = np.exp(-(u/5.9)**4-((v+1.7)/2.65)**4)
+                inset = .88*np.exp(-(u/4.85)**6-((v+1.7)/1.87)**6)
+            top = max(0,1-(height-z)/.92)
+            points.append((u,v,z-inset*top))
+            shade.append((1-.86*contact*top)*(.65 if j==4 else 1))
+            if j:
+                p,q = j*sides+i,j*sides+(i+1)%sides
+                faces.append((p-sides,q-sides,q,p))
+    faces.extend([tuple(reversed(range(sides))),tuple(range(len(points)-sides,len(points)))])
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(points,[],faces)
+    data.update()
+    data.polygons.foreach_set('use_smooth',np.ones(len(faces),dtype=bool))
+    uv = data.uv_layers.new(name='Contact')
+    values = np.column_stack((shade,np.zeros(len(shade))))
+    uv.data.foreach_set('uv',values[[loop.vertex_index for loop in data.loops]].astype('float32').ravel())
+    data.materials.append(bpy.data.materials['TealVelvet'])
+    obj = bpy.data.objects.new(name,data)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.matrix_world = (Matrix.Rotation(pi/6,4,'Z') @ Matrix.Translation((x,y,0))
+                        @ Matrix.Rotation(bearing*pi/180,4,'Z'))
+
 def main():
     C.reset()
-    make_piece(0, 'Halo', (-8.95, 5, 10.5), 56, 80)
-    make_piece(1, 'Reed', (8.95, 4.7, 10.4), -52, 81)
-    make_piece(2, 'Braid', (2.5, -10.3, 2.05), 0, 0)
+    cloth = bpy.data.materials.new('TealVelvet')
+    cloth.use_nodes = True
+    bs = cloth.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value = (.021,.067,.064,1)
+    bs.inputs['Roughness'].default_value = .82
+    bs.inputs['Sheen Weight'].default_value = .24
+    for k,name,x,bearing in [(0,'Halo',-10.3,54),(1,'Reed',10.3,-54)]:
+        velvet_pad(name+' stand',x,5,7.6,9.85,bearing)
+        make_piece(k,name,(x,5,16.68),bearing,80)
+    velvet_pad('Braid stand',0,-14.4,3.5,11.65,0,True)
+    make_piece(2,'Braid',(0,-14.4,5.4),0,0)
     for label, color, rough in [('Recess', (0.47, 0.216, 0.058, 1), 0.35), ('Inlay', (0.22, 0.083, 0.017, 1), 0.3)]:
         shader = bpy.data.materials[label].node_tree.nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value = color
@@ -220,6 +269,6 @@ def main():
     args = C.args()
     if 'blend' in args:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args['blend']).resolve()))
-    C.export_glb(str(Path(args.get('out', '3d/out/wedding-bands.glb')).resolve()))
+    C.export_glb(str(Path(args.get('out', '3d/out/wedding-bands.glb')).resolve()), texcoords=True)
 if __name__ == '__main__':
     main()
