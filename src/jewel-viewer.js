@@ -252,6 +252,7 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
       } else if (o.material.name === 'TealVelvet') {
         o.material = new THREE.ShaderMaterial({
           name: 'TealVelvet',
+          uniforms: { grainScale: { value: o.name === 'Velvet_display' ? 3 : 24 } },
           vertexShader: `
             varying vec3 N, P;
             varying float contact;
@@ -264,11 +265,12 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
           fragmentShader: `
             varying vec3 N, P;
             varying float contact;
+            uniform float grainScale;
             void main() {
               vec3 n = normalize(N);
               float key = max(0., dot(n, normalize(vec3(-.62,.88,.55))));
               float rim = pow(1.-clamp(n.z,0.,1.), 3.);
-              float grain = fract(sin(dot(floor(P*3.), vec3(12.98,78.23,37.1)))*43758.5453);
+              float grain = fract(sin(dot(floor(P*grainScale), vec3(12.98,78.23,37.1)))*43758.5453);
               vec3 cloth = vec3(.021,.067,.064)*(.32+1.32*key);
               cloth += vec3(.054,.091,.089)*rim*(.54+key);
               cloth *= (.89+.22*grain)*(.13+.87*contact);

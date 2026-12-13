@@ -142,14 +142,100 @@ def finish(name, transform):
     group.clear()
 
 group = []
-display = frame((0,0,0),30,-19)
-pitch = chain(22.2,12.8,57,5.1,0)
-clasp(6.5,3.05,-12.8,-1.02)
-finish('Necklace',frame((0,0,9.2)))
+display = Matrix.Identity(4)
+cloth = bpy.data.materials.new('TealVelvet')
+cloth.use_nodes = True
+bs = cloth.node_tree.nodes.get('Principled BSDF')
+bs.inputs['Base Color'].default_value = (.021,.067,.064,1)
+bs.inputs['Roughness'].default_value = .82
+bs.inputs['Sheen Weight'].default_value = .24
+
+def upholstered(name, rows, transform, shadows=(), n=112):
+    """Round cross sections with height, horizontal radii and fore-aft offset."""
+    points = []
+    faces = []
+    for j,(z,w,d,y) in enumerate(rows):
+        for i in range(n):
+            t = 2*pi*i/n
+            points.append((w*sin(t),y-d*cos(t),z))
+            if j:
+                a,b = j*n+i,j*n+(i+1)%n
+                faces.append((a-n,b-n,b,a))
+    faces.extend([tuple(reversed(range(n))),tuple(range(len(points)-n,len(points)))])
+    ob = mesh(name,points,faces,cloth)
+    group.remove(ob)
+    ob.matrix_world = transform
+    xyz = np.array(points)
+    shade = np.zeros(len(points))
+    for center,r in shadows:
+        ds = np.sum((xyz-center-[.17*r,0,-.31*r])**2, axis=1)
+        shade += np.exp(-ds/(1.22*r*r))*1.6
+    uv = ob.data.uv_layers.new(name='Contact')
+    values = np.column_stack((np.exp(-shade),np.zeros(len(shade))))
+    uv.data.foreach_set('uv',values[[l.vertex_index for l in ob.data.loops]].astype('float32').ravel())
+    return ob
+
+# The collar follows the changing curvature of the shoulders and the neck.
+sections = [(0,13,8,10),(.4,14,8.6,10),(1,14.2,8.8,10),
+            (6,15.6,9.4,10),(14,19.4,10.3,10.3),(22,24.5,10.2,11),
+            (28,27.6,9.7,11.8),(30,27.8,9.6,12),(31.3,26.9,9.5,12.3),
+            (32.5,22,9.5,12.7),(34,15.7,9.4,13),(36,12.2,9.2,13.4),
+            (39,10.6,9,13.9),(45,10.15,8.9,14.4),(47,10,8.8,14.5),
+            (47.5,9.6,8.5,14.5),(47.7,9.85,8.65,14.5),(48.1,9.7,8.5,14.5),
+            (48.5,8.9,7.8,14.5),(48.8,6.6,5.8,14.5),(49,.3,.3,14.5)]
+rows = []
+for a,b in zip(sections,sections[1:]):
+    rows.extend(np.linspace(a,b,max(2,round((b[0]-a[0])/.48)),endpoint=False))
+rows.append(sections[-1])
+def surface(t,z):
+    w,d,y = (np.interp(z,*v) for v in pairs)
+    return np.array([w*sin(t),y-d*cos(t),z])
+pairs = [(np.array(sections)[:,0],np.array(sections)[:,j]) for j in (1,2,3)]
+curve = [(0,16.4),(.31,17.1),(.56,19.5),(.665,23),(.693,27),
+         (.739,30),(.987,32.3),(1.31,34.2),(1.54,35.5),(1.94,36.1),
+         (2.5,36.5),(pi,36.6)]
+guide = np.array(C.catmull_rom([(t,z,0) for t,z in curve],24))
+def collar(t,z):
+    normal = unit(np.cross(surface(t+.001,z)-surface(t-.001,z),
+                           surface(t,z+.45)-surface(t,z-.45)))
+    return surface(t,z)+normal*1.03,normal
+samples = np.vstack((-guide[:0:-1,0],guide[:0:-1,1])).T
+samples = np.vstack((samples,guide[:,:2]))
+path, normals = map(np.array,zip(*(collar(t,z) for t,z in samples)))
+# Smooth the shoulder transitions over roughly one link on each side.
+for data in (path,normals):
+    for k in range(3):
+        pad_data = np.pad(data,((7,7),(0,0)),mode='wrap')
+        data[:] = np.mean([pad_data[i:i+len(data)] for i in range(15)],axis=0)
+length = np.r_[0,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))]
+pitch = (length[-1]-5.1)/57
+def sample(data,s):
+    return np.array([np.interp(s,length,c) for c in data.T])
+shadows = []
+for i in range(57):
+    s = ((i+.5)*pitch+length[-1]/2+2.55)%length[-1]
+    along = unit(sample(path,s+.72)-sample(path,s-.72))
+    up = unit(np.cross(sample(normals,s),along))
+    center = sample(path,s)
+    link(center,along,up,pitch)
+    shadows.append((center,1.74))
+clasp(6.5,3.05,16.4,-2.03)
+finish('Necklace',display)
+upholstered('Collar bust',rows,display,shadows+[(np.array([0,-1,16.4]),2.2)],160)
+
+def pad(name,center,w,d,h):
+    upholstered(name,[(0,w-.5,d-.5,0),(.18,w-.1,d-.1,0),(.5,w,d,0),
+                      (h-.6,w,d,0),(h-.23,w-.15,d-.15,0),(h,w-.63,d-.63,0),
+                      (h+.05,w*.68,d*.68,0),(h+.08,.1,.1,0)], frame(center))
 
 pitch = chain(9.7,9.0,27,4.5,-61)
-clasp(5.75,3.1,-9*cos(radians(61)),-9*sin(radians(61))-.93)
-finish('Bracelet',frame((13.1,2,-15.5),-7))
+clasp(5.75,3.1,-9*cos(radians(61)),-9*sin(radians(61))-1.34)
+bracelet = frame((15,-8.8,6.48),-6)
+finish('Bracelet',bracelet)
+pad('Bracelet base',(15,-8.8,0),9.5,8.25,2.6)
+upholstered('Bracelet cushion',[(-2.1,6,5.5,0),(-1.8,8.2,7.4,0),(-.8,8.74,8,0),
+             (.6,8.74,8,0),(1.4,8.35,7.7,0),(1.76,7.5,6.8,0),(2,5,4.5,0),(2.1,.2,.2,0)],
+             bracelet @ frame((0,0,0),0,29))
 
 # Signet shoulders taper into the back of the shank.
 a = np.linspace(.92,2*pi-.92,86)
@@ -166,9 +252,14 @@ for side in [-1,1]:
         q = side*angle
         link(np.array([4.68*sin(q),-4.68*cos(q),0]),np.array([cos(q),sin(q),0]),np.array([0,0,1]),1.98)
 clasp(6.25,3.38,0,-5.19,True)
-finish('Ring',frame((-5.0,0,-17.3),5,22))
+finish('Ring',frame((-3.6,-13,6.2),4,14))
+pad('Ring plinth',(-3.6,-13,0),6.3,6,3.72)
+pad('Earring foot',(-18,-8,0),7.9,4.8,1.55)
+upholstered('Earring panel',[(1,6.8,1,0),(2,7.2,1.55,0),(15,7.2,1.55,0),
+             (16,6.85,1.42,0),(16.7,5.9,1.19,0),(17,3,.7,0),(17.1,.2,.12,0)],
+             frame((-18,-8,0)))
 
-for number,x in enumerate([-21.1,-15.6],1):
+for number,x in enumerate([-21.15,-14.85],1):
     box((0,0,3.55),(4.1,1.92,5.6),.54)
     badge(3.55,-.96,2.02)
     for u in [-1.2,-.4,.4,1.2]:
@@ -177,11 +268,11 @@ for number,x in enumerate([-21.1,-15.6],1):
     sweep([(0,.65,5.2),(0,2.8,5.2)],.15,.15,[0,0,1],10,False)
     for i in range(3):
         link(np.array([0,0,-.52-i*2.62]),np.array([0,0,-1]),np.array([1,0,0]),2.62,44)
-    finish('Drop %d'%number,frame((x,0,-14.9),0,9))
+    finish('Drop %d'%number,frame((x,-10.55,9.85),0,2))
 
 bpy.context.view_layer.update()
 args = C.args()
 if 'blend' in args:
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(args['blend']).resolve()))
 C.stats()
-C.export_glb(str(Path(args.get('out','3d/out/sets.glb')).resolve()))
+C.export_glb(str(Path(args.get('out','3d/out/sets.glb')).resolve()),texcoords=True)
