@@ -198,7 +198,15 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
     const root = gltf.scene;
     root.traverse((o) => {
       if (!o.isMesh) return;
-      if (o.material.name === 'GoldBands') {
+      if (o.material.name === 'Enamel') {
+        o.material.envMap = studio.env;
+        o.material.envMapIntensity = 0.18;
+      } else if (o.material.name === 'GoldCurb') {
+        gold.roughness = 0.235;
+        gold.envMapIntensity = 1.22;
+        gold.emissive.setRGB(0.085, 0.039, 0.008);
+        o.material = gold;
+      } else if (o.material.name === 'GoldBands') {
         // A softer reflection and warm fill keep the narrow flutes readable at card size.
         o.material = gold;
         gold.roughness = 0.26;

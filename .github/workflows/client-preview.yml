@@ -1,4 +1,4 @@
-name: Client preview of wedding bands
+name: Client preview of wedding bands and matching set
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -20,16 +20,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-      checks: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check the previous Pages run
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api repos/$GITHUB_REPOSITORY/check-runs/151268522044/annotations --jq '.[].message'
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -80,6 +74,9 @@ jobs:
           test ! -e combined/preview
           mv dist combined/preview
           test -s combined/preview/3d/wedding-bands.glb
+          test -s combined/preview/3d/sets.glb
+          test -s combined/preview/3d/stills/sets.webp
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' combined/preview/index.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' combined/preview/index.html
           sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' combined/preview/index.html combined/preview/collections/*/index.html
       - uses: actions/upload-pages-artifact@v3
