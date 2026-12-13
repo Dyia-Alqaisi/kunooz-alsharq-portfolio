@@ -74,8 +74,8 @@ jobs:
           test ! -e combined/preview
           mv dist combined/preview
           test -s combined/preview/3d/wedding-bands.glb
-          echo 'b2d5c6c7246730bb5662023f2c6e438fd2d711e2cca281698e509a513cda23cd  combined/preview/3d/necklaces.glb' | sha256sum -c -
-          echo '9bf858ded4d27e03efadcec55cc34cc3b25602207013de88c2ce7b58aae726df  combined/preview/3d/stills/necklaces.webp' | sha256sum -c -
+          echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  combined/preview/3d/necklaces.glb' | sha256sum -c -
+          echo '64bc125d8e51a3ab7a9cb73a3f109b0566225a16f0bbda47cf329606ac51e3ff  combined/preview/3d/stills/necklaces.webp' | sha256sum -c -
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/necklaces.webp' combined/preview/index.html
           test -s combined/preview/3d/rings.glb
           echo 'bb973e185a7b72fb23091391dc2252456bc8016fd1763ab56b29f84042126f8f  combined/preview/3d/rings.glb' | sha256sum -c -

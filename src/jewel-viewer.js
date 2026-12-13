@@ -249,10 +249,38 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
       } else if (o.material.name === 'Enamel') {
         o.material.envMap = studio.env;
         o.material.envMapIntensity = 0.18;
+      } else if (o.material.name === 'TealVelvet') {
+        o.material = new THREE.ShaderMaterial({
+          name: 'TealVelvet',
+          vertexShader: `
+            varying vec3 N, P;
+            varying float contact;
+            void main() {
+              N = normalMatrix * normal;
+              P = position;
+              contact = uv.x;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+            }`,
+          fragmentShader: `
+            varying vec3 N, P;
+            varying float contact;
+            void main() {
+              vec3 n = normalize(N);
+              float key = max(0., dot(n, normalize(vec3(-.62,.88,.55))));
+              float rim = pow(1.-clamp(n.z,0.,1.), 3.);
+              float grain = fract(sin(dot(floor(P*3.), vec3(12.98,78.23,37.1)))*43758.5453);
+              vec3 cloth = vec3(.021,.067,.064)*(.32+1.32*key);
+              cloth += vec3(.054,.091,.089)*rim*(.54+key);
+              cloth *= (.89+.22*grain)*(.13+.87*contact);
+              gl_FragColor = vec4(cloth,1.);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }`,
+        });
       } else if (o.material.name === 'GoldPearl') {
-        gold.color.setRGB(1, .79, .38);
-        gold.roughness = .19;
-        gold.envMapIntensity = 1.04;
+        gold.color.setRGB(1, .82, .41);
+        gold.roughness = .155;
+        gold.envMapIntensity = 1.28;
         gold.emissive.setRGB(.04, .02, .004);
         // Keep a dark reflection between the two vertical studio lights.
         gold.onBeforeCompile = (shader) => {
