@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import { createStudio, loadJewel } from './jewel-viewer.js';
+import { getBuffer } from './jewel-prefetch.js';
 
 // 3D jewel on each collection card. One shared WebGL canvas laid over the card grid draws every
 // card's piece into that card's photo box (scissor viewports), so the page keeps a single extra
 // GL context. Each card already shows a still of its piece (same framing as the first 3D frame);
 // the still fades out only once that card's live piece has drawn, and never without WebGL.
-// Models load two at a time, nearest the viewport first, so the cards in view come alive first.
+// Models load two at a time, nearest the viewport first, so the cards in view come alive first
+// (usually from bytes main.js already fetched during the intro). Each piece is compiled and drawn
+// once off-screen as soon as it is ready, so reaching the cards costs no first-frame hitch.
+// If the GPU context is lost, the canvas goes away and the stills come back.
 
 const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
@@ -49,6 +53,13 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     return; // no WebGL: the photos stay
   }
   grid.prepend(canvas);
+  let lost = false;
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    renderer.setAnimationLoop(null);
+    canvas.remove();
+    for (const c of cards) c.media.classList.remove('is-live');
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -69,19 +80,37 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     const r = c.media.getBoundingClientRect();
     return r.bottom < 0 ? -r.bottom : Math.max(0, r.top - window.innerHeight);
   };
+  // compile shaders and upload buffers now (1px draw), not on the first visible frame
+  const warm = async (c) => {
+    const cam = camera.clone();          // its own camera: the draw loop moves the shared one meanwhile
+    placeCamera(cam, c.radius, c.slug, 1);
+    try {
+      if (renderer.compileAsync) await renderer.compileAsync(c.scene, cam);
+      renderer.setViewport(0, 0, 1, 1);
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.render(c.scene, cam);
+      renderer.clear();
+    } catch { /* drawing will compile it instead */ }
+  };
   const queue = [...cards];
+  let active = 0;                        // at most two loads at once, retries included
   const next = () => {
-    if (!queue.length) return;
+    if (!queue.length || lost || active >= 2) return;
+    active++;
     queue.sort((a, b) => distance(a) - distance(b));
     const c = queue.shift();
-    loadJewel(`${base}3d/${c.slug}.glb`, studio, `${base}draco/`)
-      .then((jewel) => {
+    loadJewel(`${base}3d/${c.slug}.glb`, studio, `${base}draco/`, { getBuffer })
+      .then(async (jewel) => {
         c.radius = centreJewel(jewel);
-        c.jewel = jewel;
         c.scene.add(jewel);
+        await warm(c);
+        c.jewel = jewel;
       })
-      .catch(() => { /* keep the still / photo */ })
-      .finally(next);
+      .catch(() => {
+        // one retry a little later (a dropped connection on a phone); otherwise the still stays
+        if (!c.retried) { c.retried = true; setTimeout(() => { queue.push(c); next(); }, 3000); }
+      })
+      .finally(() => { active--; next(); });
   };
   next();
   next();
@@ -115,8 +144,8 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
 
     for (const c of cards) {
       if (!c.jewel) continue;
-      // wait for the card's entrance tween to finish (it clears its inline styles)
-      if (c.card.style.opacity !== '' || c.card.style.transform !== '') continue;
+      // join the card's entrance tween near its end (the rect below already follows its movement)
+      if (c.card.style.opacity !== '' && +c.card.style.opacity < 0.85) continue;
       const r = c.media.getBoundingClientRect();
       const x = r.left - gridRect.left, y = gridRect.bottom - r.bottom;
       if (r.bottom < 0 || r.top > window.innerHeight) continue;

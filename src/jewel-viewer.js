@@ -186,11 +186,15 @@ export function meleeMaterial(cube) {
 }
 
 let loader;
-export function loadJewel(url, studio, decoderPath) {
+/** Load a model. `getBuffer(url)` (optional) supplies bytes that may already be downloaded. */
+export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
   if (!loader) loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(decoderPath));
   const gold = goldMaterial(studio.env);
   const melee = meleeMaterial(studio.cube);
-  return loader.loadAsync(url).then((gltf) => {
+  const gltfReady = getBuffer
+    ? getBuffer(url).then((buf) => loader.parseAsync(buf, url.slice(0, url.lastIndexOf('/') + 1)))
+    : loader.loadAsync(url);
+  return gltfReady.then((gltf) => {
     const root = gltf.scene;
     root.traverse((o) => {
       if (!o.isMesh) return;

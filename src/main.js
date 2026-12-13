@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createRingScene } from './ring.js';
 import { initI18n } from './i18n.js';
+import { prefetchJewels } from './jewel-prefetch.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -169,25 +170,35 @@ gsap.from('[data-card]', {
 });
 
 // 3D pieces on the collection cards. Each card already shows a still of its piece, so the live
-// 3D is an upgrade: it starts loading once the page is idle (or as soon as the grid comes near),
-// and is skipped where it would cost more than it gives: data saver, slow (2G/3G) connections,
-// and reduced motion (a piece that does not turn looks just like its still).
+// 3D is an upgrade, skipped where it would cost more than it gives: data saver, slow (2G/3G)
+// connections, and reduced motion (a piece that does not turn looks just like its still).
+// The model files download (low priority) while the intro plays, without holding the intro up;
+// the GPU side starts once the hero has settled (idle) or as soon as the grid comes near.
 const cardGrid = document.querySelector('.cards');
 const conn = navigator.connection;
 const lowData = !!conn && (conn.saveData || /2g|3g/.test(conn.effectiveType || ''));
-if (cardGrid && !reduceMotion && !lowData) {
+const cardJewels = cardGrid && !reduceMotion && !lowData;
+let startCardJewels = () => {};
+if (cardJewels) {
   let started = false;
   const start = () => {
     if (started) return;
     started = true;
-    near.disconnect();
-    import('./card-jewels.js').then((m) => m.initCardJewels(cardGrid, { reduceMotion }));
+    import('./card-jewels.js')
+      .then((m) => { near.disconnect(); m.initCardJewels(cardGrid, { reduceMotion }); })
+      .catch(() => { started = false; }); // try again when the grid next comes near
   };
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { rootMargin: '600px 0px' });
   near.observe(cardGrid);
-  const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 1500));
-  if (document.readyState === 'complete') idle();
-  else window.addEventListener('load', idle, { once: true });
+  startCardJewels = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 300));
+}
+function prefetchCardJewels() {
+  if (!cardJewels) return;
+  const base = import.meta.env.BASE_URL;
+  const slugs = [...cardGrid.querySelectorAll('[data-card]')]
+    .map((card) => /collections\/([^/]+)\//.exec(card.getAttribute('href'))?.[1]).filter(Boolean);
+  prefetchJewels(slugs.map((s) => `${base}3d/${s}.glb`));
+  import('./card-jewels.js').catch(() => {}); // fetch the code too (runs nothing until started)
 }
 
 // Bridal headline scales in as the ring takes centre stage
@@ -227,13 +238,15 @@ const bar = document.getElementById('loader-bar');
 const intro = gsap.timeline({ paused: true });
 intro
   .to(bar, { scaleX: 1, duration: 0.9, ease: 'power2.inOut' })
-  .to('#loader', { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => document.getElementById('loader').remove() })
+  .to('#loader', { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => { document.getElementById('loader').remove(); startCardJewels(); } })
   .to(entrance, { k: 1, spin: 0, duration: 2.2, ease: 'expo.out' }, '-=0.5')
   .from('.hero [data-reveal]', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.15 }, '-=1.7')
   .from('.nav, .scroll-cue', { opacity: 0, duration: 1 }, '-=1');
 
-Promise.all([document.fonts.ready, ring.ready()]).then(() => {
+// never leave the loader up: if fonts or the hero stall, open the site anyway after 4 s
+Promise.race([Promise.all([document.fonts.ready, ring.ready()]), new Promise((r) => setTimeout(r, 4000))]).then(() => {
   ScrollTrigger.refresh();
+  prefetchCardJewels();
   if (reduceMotion) {
     intro.progress(1);
   } else {
