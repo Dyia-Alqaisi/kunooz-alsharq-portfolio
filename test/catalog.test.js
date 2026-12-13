@@ -60,6 +60,13 @@ test('home cards link to every collection page', () => {
   assert.match(html, /href="collections\/sets\/"/);
 });
 
+test('home cards show the 3D still when one exists, else the photo', () => {
+  const { collections } = validateCatalog(cols, []);
+  const html = renderHomeCards(collections, [], { stillExists: (slug) => slug === 'rings' });
+  assert.match(html, /card__media--3d"><img class="card__still" src="\/3d\/stills\/rings\.webp"/);
+  assert.equal((html.match(/card__still/g) || []).length, 1);
+});
+
 test('CSP blocks inline and third-party scripts', () => {
   // only our own scripts; WebAssembly is allowed for the Draco decoder (3D card models)
   assert.match(CSP, /script-src 'self' 'wasm-unsafe-eval'(;|$)/);

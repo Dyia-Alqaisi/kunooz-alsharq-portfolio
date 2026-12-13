@@ -3,14 +3,34 @@ import { createStudio, loadJewel } from './jewel-viewer.js';
 
 // 3D jewel on each collection card. One shared WebGL canvas laid over the card grid draws every
 // card's piece into that card's photo box (scissor viewports), so the page keeps a single extra
-// GL context. The cover photo stays underneath as the fallback: it is hidden only once that
-// card's model has loaded, and never on browsers without WebGL.
+// GL context. Each card already shows a still of its piece (same framing as the first 3D frame);
+// the still fades out only once that card's live piece has drawn, and never without WebGL.
+// Models load two at a time, nearest the viewport first, so the cards in view come alive first.
 
 const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
 const SPIN_HOVER = 1.4;
 // flat pieces (chains, drops) would turn edge-on: they sway instead of spinning all the way round
 const SWAY = { necklaces: 0.55, earrings: 0.55, sets: 0.45 };
+
+const ORIGIN = new THREE.Vector3();
+
+/** Frame a piece of bounding radius `radius` the way its card shows it (shared with the still renders). */
+export function placeCamera(camera, radius, slug, aspect) {
+  camera.aspect = aspect;
+  const fit = Math.min(1, aspect);
+  const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * (SWAY[slug] ? 0.84 : 0.9);
+  camera.position.copy(VIEW).multiplyScalar(dist);
+  camera.lookAt(ORIGIN);
+  camera.updateProjectionMatrix();
+}
+
+/** Place a loaded jewel at the origin; returns its bounding radius. */
+export function centreJewel(jewel) {
+  const sphere = new THREE.Box3().setFromObject(jewel).getBoundingSphere(new THREE.Sphere());
+  jewel.position.sub(sphere.center);
+  return sphere.radius;
+}
 
 export function initCardJewels(grid, { reduceMotion = false } = {}) {
   const base = import.meta.env.BASE_URL;
@@ -44,17 +64,27 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     c.speed = SPIN;
     c.card.addEventListener('pointerenter', () => { c.hover = true; });
     c.card.addEventListener('pointerleave', () => { c.hover = false; });
+  }
+  const distance = (c) => {
+    const r = c.media.getBoundingClientRect();
+    return r.bottom < 0 ? -r.bottom : Math.max(0, r.top - window.innerHeight);
+  };
+  const queue = [...cards];
+  const next = () => {
+    if (!queue.length) return;
+    queue.sort((a, b) => distance(a) - distance(b));
+    const c = queue.shift();
     loadJewel(`${base}3d/${c.slug}.glb`, studio, `${base}draco/`)
       .then((jewel) => {
-        const sphere = new THREE.Box3().setFromObject(jewel).getBoundingSphere(new THREE.Sphere());
-        c.radius = sphere.radius;
-        jewel.position.sub(sphere.center);
+        c.radius = centreJewel(jewel);
         c.jewel = jewel;
         c.scene.add(jewel);
-        c.media.classList.add('card__media--3d');
       })
-      .catch(() => { /* keep the photo */ });
-  }
+      .catch(() => { /* keep the still / photo */ })
+      .finally(next);
+  };
+  next();
+  next();
 
   // size the canvas to the grid
   let gridRect;
@@ -71,7 +101,6 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
   let visible = false;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '100px' }).observe(grid);
 
-  const target = new THREE.Vector3();
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.1);
@@ -99,13 +128,9 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
         c.angle += c.speed * dt;
       }
       c.jewel.rotation.y = SWAY[c.slug] ? SWAY[c.slug] * Math.sin(c.angle * 0.9) : c.angle;
-      camera.aspect = r.width / r.height;
-      const fit = Math.min(1, camera.aspect);
-      const dist = c.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * (SWAY[c.slug] ? 0.84 : 0.9);
-      camera.position.copy(VIEW).multiplyScalar(dist);
-      camera.lookAt(target);
-      camera.updateProjectionMatrix();
+      placeCamera(camera, c.radius, c.slug, r.width / r.height);
       renderer.render(c.scene, camera);
+      if (!c.live) { c.live = true; c.media.classList.add('card__media--3d', 'is-live'); }
     }
   });
 }
