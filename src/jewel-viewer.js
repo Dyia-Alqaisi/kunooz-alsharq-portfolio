@@ -156,9 +156,9 @@ export function diamondMaterial(cube, geometry) {
 
 /** Small accent stones (pavé, channel): no inner trace, just a facet-sharp reflection plus a
  *  refracted bounce off an approximate pavilion. Cheap enough for dozens of stones. */
-export function meleeMaterial(cube) {
+export function meleeMaterial(cube, isPave = false) {
   return new THREE.ShaderMaterial({
-    uniforms: { envCube: { value: cube } },
+    uniforms: { envCube: { value: cube }, leaf: { value: isPave } },
     vertexShader: /* glsl */`
       varying vec3 vWorld;
       void main() {
@@ -168,6 +168,7 @@ export function meleeMaterial(cube) {
       }`,
     fragmentShader: /* glsl */`
       uniform samplerCube envCube;
+      uniform bool leaf;
       varying vec3 vWorld;
       void main() {
         vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
@@ -178,6 +179,11 @@ export function meleeMaterial(cube) {
         vec3 inner = reflect(refract(d, n, 1.0 / 2.417), -n);
         vec3 col = textureLod(envCube, reflect(d, n), 0.0).rgb * fr
                  + textureLod(envCube, normalize(inner), 0.0).rgb * (1.0 - fr) * 0.9;
+        if (leaf) {
+          // In the tight setting the facets pick up the darker metal around them.
+          float facing = clamp(dot(-d,n),0.0,1.0);
+          col = vec3(.20,.176,.15) + col * vec3(.46,.45,.46) * (.5 + .52 * facing);
+        }
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -202,8 +208,10 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
         const metal = o.material;
         metal.envMap = studio.env;
         metal.envMapIntensity = 1.32;
-        if (metal.name === 'GoldSatin') {
-          metal.emissive.setRGB(0.145, 0.075, 0.016);
+        if (metal.name === 'Platinum') {
+          metal.envMapIntensity = 0.55;
+        } else if (metal.name === 'GoldSatin') {
+          metal.emissive.setRGB(0.085, 0.035, 0.005);
           // Fine stippling anchored to the leaf, so the texture follows the metal.
           metal.onBeforeCompile = (shader) => {
             const varying = 'varying vec3 vGrain;\n';
@@ -212,16 +220,31 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
             );
             shader.fragmentShader = varying + shader.fragmentShader.replace(
               '#include <opaque_fragment>', `
-                vec3 cell = fract(floor(vGrain * 14.0) * vec3(.1031, .1030, .0973));
+                vec3 cell = fract(floor(vGrain * 20.0) * vec3(.1031, .1030, .0973));
                 cell += dot(cell, cell.yzx + 33.33);
                 float grain = fract((cell.x + cell.y) * cell.z);
                 float strength = 1.0 - smoothstep(.05, .22, length(fwidth(vGrain)));
-                outgoingLight *= 1.0 + strength * (grain - .5) * 1.12;
+                outgoingLight *= 1.0 + strength * (grain - .5) * 1.22;
                 #include <opaque_fragment>`
             );
           };
         } else if (metal.name === 'GoldMirror') {
-          metal.emissive.setRGB(0.145, 0.068, 0.016);
+          // A wraparound warm reflector and narrow flags give the polished
+          // shoulder continuous highlight bands, even as the ring rotates.
+          metal.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <opaque_fragment>', `
+                vec3 r = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+                float y = dot(r, normalize(vec3(-.34,.92,.19)));
+                float key = smoothstep(.1,.76,y);
+                float strip = exp(-pow(abs(y-.42)*7.,2.));
+                float rim = exp(-pow(abs(y+.64)*9.,2.));
+                float flag = 1.-.986*exp(-pow(abs(y-.88)*40.,2.));
+                vec3 bounce = vec3(1.,.545,.115)*(.39+.66*key+.19*r.x+.45*rim);
+                outgoingLight = (outgoingLight*.69 + bounce + vec3(1.,.69,.23)*strip*.79)*flag;
+                #include <opaque_fragment>`
+            );
+          };
         }
       } else if (o.material.name === 'Enamel') {
         o.material.envMap = studio.env;
@@ -241,7 +264,7 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
         // Retain the darker metal in the openwork and engraved marks.
         o.material.envMap = studio.env;
       } else if (/melee/i.test(o.material.name)) {
-        o.material = melee;
+        o.material = o.material.name === 'MeleeLeaf' ? meleeMaterial(studio.cube, true) : melee;
       } else if (/diamond/i.test(o.material.name)) {
         o.material = diamondMaterial(studio.cube, o.geometry);
         o.onBeforeRender = () => o.material.uniforms.localToWorld.value.setFromMatrix4(o.matrixWorld);

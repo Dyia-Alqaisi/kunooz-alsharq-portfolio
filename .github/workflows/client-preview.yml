@@ -75,6 +75,7 @@ jobs:
           mv dist combined/preview
           test -s combined/preview/3d/wedding-bands.glb
           test -s combined/preview/3d/rings.glb
+          echo 'bb973e185a7b72fb23091391dc2252456bc8016fd1763ab56b29f84042126f8f  combined/preview/3d/rings.glb' | sha256sum -c -
           test -s combined/preview/3d/stills/rings.webp
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/rings.webp' combined/preview/index.html
           test -s combined/preview/3d/sets.glb

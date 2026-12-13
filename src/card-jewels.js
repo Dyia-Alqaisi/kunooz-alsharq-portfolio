@@ -24,7 +24,7 @@ export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
   const trio = slug === 'wedding-bands';
-  const framing = trio || slug === 'sets' || slug === 'rings' ? 0.69 : (SWAY[slug] ? 0.84 : 0.9);
+  const framing = slug === 'rings' ? 0.61 : trio || slug === 'sets' ? 0.69 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
   camera.lookAt(ORIGIN);
