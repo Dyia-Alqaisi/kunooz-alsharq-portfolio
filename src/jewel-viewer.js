@@ -249,6 +249,22 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
       } else if (o.material.name === 'Enamel') {
         o.material.envMap = studio.env;
         o.material.envMapIntensity = 0.18;
+      } else if (o.material.name === 'GoldPearl') {
+        gold.color.setRGB(1, .79, .38);
+        gold.roughness = .19;
+        gold.envMapIntensity = 1.04;
+        gold.emissive.setRGB(.04, .02, .004);
+        // Keep a dark reflection between the two vertical studio lights.
+        gold.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <opaque_fragment>', `
+              vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+              float shade = smoothstep(.03,.42,abs(ray.x+.19*ray.y+.18));
+              outgoingLight *= .24+.86*shade;
+              #include <opaque_fragment>`
+          );
+        };
+        o.material = gold;
       } else if (o.material.name === 'GoldCurb') {
         gold.roughness = 0.235;
         gold.envMapIntensity = 1.22;

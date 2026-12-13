@@ -15,7 +15,7 @@ const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
 const SPIN_HOVER = 1.4;
 // Keep both standing bands visible. Flat pieces also sway to avoid turning edge-on.
-const SWAY = { 'wedding-bands': 0.42, necklaces: 0.55, earrings: 0.55, sets: 0.45, rings: 0.45 };
+const SWAY = { 'wedding-bands': 0.42, necklaces: 0.38, earrings: 0.55, sets: 0.45, rings: 0.45 };
 
 const ORIGIN = new THREE.Vector3();
 
@@ -24,9 +24,10 @@ export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
   const trio = slug === 'wedding-bands';
-  const framing = slug === 'rings' ? 0.61 : trio || slug === 'sets' ? 0.69 : (SWAY[slug] ? 0.84 : 0.9);
+  const framing = slug === 'necklaces' ? 0.92 : slug === 'rings' ? 0.61 : trio || slug === 'sets' ? 0.69 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
+  if (slug === 'necklaces') camera.position.set(.17, .24, 1).setLength(dist);
   camera.lookAt(ORIGIN);
   if (trio) {
     // The horizontal band extends toward the lens below the box centre.
