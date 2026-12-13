@@ -1,0 +1,59 @@
+name: Client preview of wedding bands
+on:
+  push:
+    branches: [preview/wedding-bands-trio]
+    paths: ['.github/workflows/client-preview.yml']
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/preview/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base=/kunooz-alsharq-portfolio/preview/
+      - name: Reuse the exact production Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: current-release
+          run-id: 49093189369
+          github-token: ${{ github.token }}
+      - name: Add only the preview directory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "2659dc174578ccc311821af55d5532c9e88462eb"
+          mkdir combined
+          tar -xf current-release/artifact.tar -C combined
+          test -s combined/index.html
+          test ! -e combined/preview
+          mv dist combined/preview
+          test -s combined/preview/3d/wedding-bands.glb
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' combined/preview/index.html
+          sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' combined/preview/index.html combined/preview/collections/*/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: combined
+          include-hidden-files: true
+      - uses: actions/deploy-pages@v4
