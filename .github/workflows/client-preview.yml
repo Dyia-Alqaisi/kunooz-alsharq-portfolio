@@ -15,15 +15,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  preview:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/preview/
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check the previous Pages run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/$GITHUB_REPOSITORY/check-runs/151268522044/annotations --jq '.[].message'
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -31,13 +37,33 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build -- --base=/kunooz-alsharq-portfolio/preview/
+      - name: Check release availability
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          available=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/49093189369/artifacts --jq '[.artifacts[] | select(.name=="github-pages" and .expired==false)] | length')
+          echo "available=$available" >> "$GITHUB_OUTPUT"
       - name: Reuse the exact production Pages artifact
+        if: steps.release.outputs.available == '1'
         uses: actions/download-artifact@v4
         with:
           name: github-pages
           path: current-release
           run-id: 49093189369
           github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        if: steps.release.outputs.available != '1'
+        with:
+          ref: 2659dc174578ccc311821af55d5532c9e88462eb
+          path: release-source
+          persist-credentials: false
+      - name: Rebuild the same production revision if its artifact has expired
+        if: steps.release.outputs.available != '1'
+        working-directory: release-source
+        env:
+          GITHUB_PAGES: 'true'
+        run: npm ci && npm run build
       - name: Add only the preview directory
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,7 +71,11 @@ jobs:
           set -eu
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "2659dc174578ccc311821af55d5532c9e88462eb"
           mkdir combined
-          tar -xf current-release/artifact.tar -C combined
+          if test -f current-release/artifact.tar; then
+            tar -xf current-release/artifact.tar -C combined
+          else
+            cp -a release-source/dist/. combined/
+          fi
           test -s combined/index.html
           test ! -e combined/preview
           mv dist combined/preview
@@ -56,4 +86,11 @@ jobs:
         with:
           path: combined
           include-hidden-files: true
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/preview/
+    steps:
       - uses: actions/deploy-pages@v4
