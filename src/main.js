@@ -168,15 +168,26 @@ gsap.from('[data-card]', {
   scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
 
-// 3D pieces on the collection cards: code + models load only when the grid comes near
+// 3D pieces on the collection cards. Each card already shows a still of its piece, so the live
+// 3D is an upgrade: it starts loading once the page is idle (or as soon as the grid comes near),
+// and is skipped where it would cost more than it gives: data saver, slow (2G/3G) connections,
+// and reduced motion (a piece that does not turn looks just like its still).
 const cardGrid = document.querySelector('.cards');
-if (cardGrid) {
-  const near = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
+const conn = navigator.connection;
+const lowData = !!conn && (conn.saveData || /2g|3g/.test(conn.effectiveType || ''));
+if (cardGrid && !reduceMotion && !lowData) {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
     near.disconnect();
     import('./card-jewels.js').then((m) => m.initCardJewels(cardGrid, { reduceMotion }));
-  }, { rootMargin: '600px 0px' });
+  };
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { rootMargin: '600px 0px' });
   near.observe(cardGrid);
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 1500));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle, { once: true });
 }
 
 // Bridal headline scales in as the ring takes centre stage
