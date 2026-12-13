@@ -8,3 +8,4 @@ dist/
 
 # generated from content/ by build/catalog.js
 collections/
+__pycache__/
