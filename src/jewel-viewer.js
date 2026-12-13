@@ -198,7 +198,32 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
     const root = gltf.scene;
     root.traverse((o) => {
       if (!o.isMesh) return;
-      if (o.material.name === 'Enamel') {
+      if (['GoldMirror', 'GoldSatin', 'Platinum'].includes(o.material.name)) {
+        const metal = o.material;
+        metal.envMap = studio.env;
+        metal.envMapIntensity = 1.32;
+        if (metal.name === 'GoldSatin') {
+          metal.emissive.setRGB(0.145, 0.075, 0.016);
+          // Fine stippling anchored to the leaf, so the texture follows the metal.
+          metal.onBeforeCompile = (shader) => {
+            const varying = 'varying vec3 vGrain;\n';
+            shader.vertexShader = varying + shader.vertexShader.replace(
+              '#include <begin_vertex>', '#include <begin_vertex>\n vGrain = position;'
+            );
+            shader.fragmentShader = varying + shader.fragmentShader.replace(
+              '#include <opaque_fragment>', `
+                vec3 cell = fract(floor(vGrain * 14.0) * vec3(.1031, .1030, .0973));
+                cell += dot(cell, cell.yzx + 33.33);
+                float grain = fract((cell.x + cell.y) * cell.z);
+                float strength = 1.0 - smoothstep(.05, .22, length(fwidth(vGrain)));
+                outgoingLight *= 1.0 + strength * (grain - .5) * 1.12;
+                #include <opaque_fragment>`
+            );
+          };
+        } else if (metal.name === 'GoldMirror') {
+          metal.emissive.setRGB(0.145, 0.068, 0.016);
+        }
+      } else if (o.material.name === 'Enamel') {
         o.material.envMap = studio.env;
         o.material.envMapIntensity = 0.18;
       } else if (o.material.name === 'GoldCurb') {

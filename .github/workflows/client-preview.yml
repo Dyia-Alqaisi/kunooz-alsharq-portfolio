@@ -1,4 +1,4 @@
-name: Client preview of wedding bands and matching set
+name: Client preview of wedding bands, Cuban set and KHRI-0071
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -74,6 +74,9 @@ jobs:
           test ! -e combined/preview
           mv dist combined/preview
           test -s combined/preview/3d/wedding-bands.glb
+          test -s combined/preview/3d/rings.glb
+          test -s combined/preview/3d/stills/rings.webp
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/rings.webp' combined/preview/index.html
           test -s combined/preview/3d/sets.glb
           test -s combined/preview/3d/stills/sets.webp
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' combined/preview/index.html

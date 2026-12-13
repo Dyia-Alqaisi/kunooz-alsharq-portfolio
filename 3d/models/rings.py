@@ -1,181 +1,169 @@
-"""الخواتم — solitaire engagement ring with an Eastern filigree split shank.
-
-Run:  blender -b --python 3d/models/rings.py -- --out 3d/out/rings.glb
-Ring axis = Blender Y, head (diamond) at +Z. Units: mm.
-Angles `deg` are measured around the ring from the top (head) = 0.
+"""KHRI-0071, a three-finish bypass ring. Approximate geometry from a single view.
+Blender 5.x -b --factory-startup -P 3d/models/rings.py -- --out 3d/out/rings.glb
+Optional --blend <file> preserves separately editable components.
 """
-import math
-import os
 import sys
+from pathlib import Path
+from math import pi, radians, cos, sin, sqrt, copysign
+import bpy
+import bmesh
+from mathutils import Matrix, Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
-import bmesh  # noqa: E402
-from mathutils import Vector  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
+import common as C
 
-import common as C  # noqa: E402
+C.reset()
+# Design in a front elevation, with depth along -Y.
+U = Vector((.81,.409,.42)).normalized()
+V = Vector((-.103,-.604,.791))
+V = (V - U * U.dot(V)).normalized()
+axis = V.cross(U).normalized()
 
-RIN = 8.5            # inner radius (about US size 6)
-T, W = 1.7, 2.2      # palm band thickness and width
-RM = RIN + T / 2     # band centre line
-D = 6.4              # diamond (about 1 ct)
-R = D / 2
-G = 0.08             # half girdle
-ZG = 12.2            # girdle centre height
-CROWN = math.radians(34.5)
-WIRE = 0.25          # filigree wire radius (0.5 mm wire)
-
-# Split-shank rail: (deg, lateral y, radial lift, wire radius)
-RAIL = [(118, 0.34, 0.0, 0.66), (102, 0.4, 0.0, 0.64), (90, 0.85, 0.0, 0.62), (76, 1.62, 0.05, 0.6),
-        (60, 2.22, 0.18, 0.55), (45, 2.35, 0.45, 0.51), (33, 2.05, 0.85, 0.48)]
-
-
-def at(deg, y, lift=0.0):
-    th = math.radians(deg)
-    r = RM + lift
-    return Vector((r * math.sin(th), y, r * math.cos(th)))
-
-
-def rail_at(deg):
-    """Interpolated rail (y, lift, radius) at an angle inside the split section."""
-    for (d0, y0, l0, r0), (d1, y1, l1, r1) in zip(RAIL, RAIL[1:]):
-        if d1 <= deg <= d0:
-            f = (d0 - deg) / (d0 - d1)
-            f = f * f * (3 - 2 * f)
-            return y0 + (y1 - y0) * f, l0 + (l1 - l0) * f, r0 + (r1 - r0) * f
-    return RAIL[-1][1:] if deg < RAIL[-1][0] else RAIL[0][1:]
-
-
-def band():
+def mesh(name, pts, faces, metal):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(pts, [], faces)
+    data.update()
     bm = bmesh.new()
-    n_around, n_prof = 180, 32
-    a0, a1 = math.radians(98), math.radians(262)
-    rings = []
-    for i in range(n_around + 1):
-        th = a0 + (a1 - a0) * i / n_around
-        deg = math.degrees(th)
-        # taper the ends so they disappear inside the two rails (no step where the shank splits)
-        k = 1 - min(1.0, max(0.0, (min(deg - 98, 262 - deg)) / 30.0))
-        k = k * k * (3 - 2 * k)
-        t, w = T + (1.1 - T) * k, W + (1.5 - W) * k
-        ring = []
-        for j in range(n_prof):
-            p = 2 * math.pi * j / n_prof
-            c, s = math.cos(p), math.sin(p)
-            r = t / 2 * math.copysign(abs(c) ** 0.5, c)
-            y = w / 2 * math.copysign(abs(s) ** 0.5, s)
-            ring.append(bm.verts.new(((RM + r) * math.sin(th), y, (RM + r) * math.cos(th))))
-        rings.append(ring)
-    for i in range(n_around):
-        for j in range(n_prof):
-            k = (j + 1) % n_prof
-            bm.faces.new((rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j]))
-    bm.faces.new(list(reversed(rings[0])))
-    bm.faces.new(rings[-1])
-    return C.mesh_object('band', bm, 'Gold')
+    bm.from_mesh(data)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    ob = C.mesh_object(name,bm,metal)
+    bpy.data.meshes.remove(data)
+    return ob
 
+def bridge(faces, start, n):
+    for i in range(n):
+        a,b = start+i,start+(i+1)%n
+        faces.append((a,b,b+n,a+n))
 
-def claw_dir(k):
-    a = math.radians(30 + 60 * k)
-    return math.cos(a), math.sin(a)
+def shank():
+    pts,faces = [],[]
+    steps,n = 256,48
+    for i in range(steps):
+        a = 2*pi*i/steps
+        t = (a+pi)%(2*pi)-pi
+        radial = V*cos(a)+U*sin(a)
+        shoulder = max(0,cos((t+.64)*1.67))**1.5 if -1.58<t<.3 else 0
+        top = max(0,cos(t))**3
+        w = 1.52+.38*top+1.71*shoulder
+        thick = 1.57+.41*top+.31*shoulder
+        for j in range(n):
+            b = j*2*pi/n
+            x = copysign(abs(cos(b))**.47,cos(b))
+            y = copysign(abs(sin(b))**.55,sin(b))
+            dome = (.19+.18*shoulder)*(1-y*y)*max(x,0)
+            pts.append(radial*(8.45+thick*(1+x)/2+dome)+axis*(w*y+.23*shoulder))
+        bridge(faces,i*n,n)
+    return mesh('Polished tapered shank',pts,[tuple(v%len(pts) for v in f) for f in faces],'GoldMirror')
 
+# Cubic profiles taken from the outer edge of each leaf in the reference.
+def outline(segments):
+    out=[]
+    for a,b,c,d in segments:
+        a,b,c,d = map(Vector,(a,b,c,d))
+        for i in range(20):
+            t=i/20
+            pt=a*(1-t)**3 + b*(3*t*(1-t)**2) + c*(3*t*t*(1-t)) + d*t**3
+            out.append(Vector(((pt.x-588)/20,(475-pt.y)/20)))
+    return out
 
-def rails(side):
-    objs = []
-    for lat in (-1, 1):
-        ctrl, radii = [], []
-        for deg, y, lift, rad in RAIL:
-            p = at(deg, lat * y, lift)
-            ctrl.append(Vector((side * p.x, p.y, p.z)))
-            radii.append(rad)
-        # rise into the base of the nearest claw
-        ctrl += [Vector((side * 3.0, lat * 1.25, 10.05)), Vector((side * 1.15, lat * 0.66, 10.25))]
-        radii += [0.5, 0.48]
-        objs.append(C.smooth_tube(f'rail_{side}_{lat}', ctrl, 1.0, radii=radii, per_segment=12, resolution=5))
-    return objs
+satin = outline([
+    ((481,248),(516,221),(608,205),(654,224)),
+    ((654,224),(681,234),(700,266),(706,286)),
+    ((706,286),(711,300),(635,314),(601,315)),
+    ((601,315),(555,317),(468,261),(481,248))])
+pave = outline([
+    ((631,448),(621,428),(590,379),(606,349)),
+    ((606,349),(622,317),(696,293),(724,307)),
+    ((724,307),(745,319),(774,357),(768,373)),
+    ((768,373),(762,395),(690,411),(631,448))])
 
+def surface(p, white):
+    x,z=p
+    depth = 6.55 + .10*x - (z-8.3)*(.81 if white else 1.12)
+    return Vector((x,-depth,z))
 
-def filigree(side):
-    """Mirrored arabesque that fills the opening between the rails.
-    Points are (s, f): s = 0..1 along the opening (narrow end -> head), f = -1..1 across it,
-    where |f| = 1 touches the inside of a rail (so every motif is physically attached)."""
-    D0, D1 = 96.0, 36.0
+def leaf(name, contour, white):
+    middle = sum(contour,Vector((0,0)))/len(contour)
+    normal = Vector((-.1,-1,.81 if white else 1.12)).normalized()
+    thickness = 1.14 if white else 1.55
+    rings = [(.04,-thickness),(.9,-thickness),(.975,-thickness+.055),
+             (.997,-thickness+.14),(1,-thickness+.25),(1,-.15),(.988,-.04),(.964,0)]
+    for j in range(1,16):
+        r=.964*(1-j/16)
+        rings.append((r,(.015 if white else .28)*(1-(r/.964)**2)))
+    pts,faces=[],[]
+    n=len(contour)
+    for i,(r,h) in enumerate(rings):
+        if i:
+            bridge(faces,(i-1)*n,n)
+        pts.extend(surface(middle+(p-middle)*r,white)+h*normal for p in contour)
+    faces.extend([tuple(range(n)),tuple(range(len(pts)-n,len(pts)))])
+    ob=mesh(name,pts,faces,'GoldMirror')
+    if not white:
+        ob.data.materials.append(C.material('GoldSatin'))
+        for f in ob.data.polygons:
+            if min(f.vertices)>=7*n:
+                f.material_index=1
+        return
+    ob.data.materials.append(C.material('Platinum'))
+    for face in ob.data.polygons:
+        if min(face.vertices)>=7*n:
+            face.material_index=1
+    # Two tapered shoulders join the setting to the band under the stone bed.
+    for index,(a,r) in enumerate([(.33,.4),(.64,.67)]):
+        start=(V*cos(a)+U*sin(a))*9.44
+        end=surface(middle+(Vector((6.45,5.45))-middle)*r,True)-normal*.80
+        C.tube('Gallery bridge %d'%index,[start,start.lerp(end,.54),end],.76,'GoldMirror',5,radii=[1.5,1.05,1.14])
+    C.tube('White metal bezel',[surface(p,True)+normal*.062 for p in contour],.115,'Platinum',3,True)
+    # Lay out a staggered array in physical surface coordinates, leaving a clear edge.
+    ex=Vector((1,-.1,0)).normalized()
+    ez=normal.cross(ex)
+    origin=surface(middle,True)
+    def project(p):
+        v=surface(p,True)-origin
+        return Vector((v.dot(ex),v.dot(ez)))
+    boundary=[project(p) for p in contour]
+    def inside(p):
+        crossings = 0
+        for a,b in zip(boundary,boundary[1:]+boundary[:1]):
+            edge=b-a
+            u = max(0,min(1,(p-a).dot(edge)/edge.length_squared))
+            if (p-a-u*edge).length < .454:
+                return False
+            if (a.y>p.y)!=(b.y>p.y) and p.x < a.x+(p.y-a.y)*edge.x/edge.y:
+                crossings += 1
+        return crossings%2 == 1
+    stones,beads=[],[]
+    spacing=.738
+    for j in range(-9,10):
+        for i in range(-9,10):
+            dx=(i+.5*(j%2))*spacing
+            dy=j*.8660254*spacing
+            p=Vector((dx*.924-dy*.3827,dx*.3827+dy*.924))
+            if not inside(p):
+                continue
+            pos=origin+ex*p.x+ez*p.y
+            stones.append(C.stone_at('Pave',.676,pos+normal*.077,normal))
+            for s in [-1,1]:
+                offset=ex*(.341-s*.082)+ez*(.141+s*.197)
+                beads.append(C.sphere('Grain',pos+offset+normal*.062,.093,'Platinum',8))
+    print('PAVE COUNT',len(stones))
+    C.join(stones,'Round brilliant accents')
+    C.join(beads,'Shared bead settings')
 
-    def P(s, f, lift_extra=0.0):
-        deg = D0 + (D1 - D0) * s
-        y, lift, rad = rail_at(deg)
-        half = y - rad + WIRE * 0.6          # reach just into the rail so it fuses
-        p = at(deg, f * half, lift + lift_extra)
-        return Vector((side * p.x, p.y, p.z))
-
-    def eye(cs, cf, start_angle, turns=1.15, r0=0.42, r1=0.12, n=7):
-        """Spiral eye in (s, f) space, scaled so it stays round in mm."""
-        pts = []
-        for i in range(n):
-            t = i / (n - 1)
-            a = start_angle + t * turns * 2 * math.pi
-            r = r0 + (r1 - r0) * t
-            pts.append((cs + r * 0.075 * math.cos(a), cf + r * math.sin(a)))
-        return pts
-
-    objs = []
-    for m in (-1, 1):   # mirror across the centre line
-        # lower C-scroll: from the spine, out to the rail, back in and curled into an eye
-        c1 = [(0.04, 0.0), (0.14, 0.42 * m), (0.27, 0.98 * m), (0.40, 0.80 * m)]
-        c1 += [(s, f * m) for s, f in eye(0.40, 0.46, 0.0, turns=1.0, r0=0.3, r1=0.1)]
-        objs.append(C.smooth_tube(f'fil_c1_{side}_{m}', [P(s, f) for s, f in c1], WIRE, per_segment=6))
-        # upper scroll: attached to the rail, curling toward the palmette
-        c2 = [(0.50, 1.0 * m), (0.62, 0.92 * m), (0.72, 0.62 * m)]
-        c2 += [(s, f * m) for s, f in eye(0.68, 0.62, 0.6, turns=0.9, r0=0.2, r1=0.08)]
-        objs.append(C.smooth_tube(f'fil_c2_{side}_{m}', [P(s, f) for s, f in c2], WIRE, per_segment=6))
-    # palmette leaf on the centre line (closed loop), with a central vein
-    leaf = [(0.50, 0.0), (0.60, 0.3), (0.78, 0.36), (0.92, 0.16), (0.97, 0.0),
-            (0.92, -0.16), (0.78, -0.36), (0.60, -0.3)]
-    objs.append(C.smooth_tube(f'fil_leaf_{side}', [P(s, f) for s, f in leaf], WIRE, per_segment=6, cyclic=True))
-    # granules at the junctions
-    for s, f in ((0.04, 0.0), (0.50, 0.0)):
-        objs.append(C.sphere(f'gran_{side}_{s}_{f}', P(s, f, 0.1), 0.2, segments=12))
-    return objs
-
-
-def head():
-    objs = []
-    # one scalloped gallery: level with the claws, dipping between them
-    gal = []
-    for i in range(120):
-        a = 2 * math.pi * i / 120
-        z = 11.35 - 0.32 * (0.5 - 0.5 * math.cos(6 * (a - math.radians(30))))
-        gal.append(Vector((2.68 * math.cos(a), 2.68 * math.sin(a), z)))
-    objs.append(C.tube('gallery', gal, 0.26, cyclic=True, resolution=4))
-    # six tapered claws with a seat at the girdle and a pointed tip over the crown
-    crown_z = lambda r: ZG + G + (R - r) * math.tan(CROWN)  # noqa: E731
-    prof = [(1.15, 10.2), (1.85, 10.72), (2.62, 11.35), (3.3, ZG - 0.45), (R + 0.34, ZG),
-            (R + 0.26, ZG + 0.26), (R + 0.0, ZG + 0.42), (R - 0.26, crown_z(R - 0.26) + 0.05)]
-    radii = [0.48, 0.47, 0.45, 0.43, 0.4, 0.34, 0.26, 0.17]
-    for k in range(6):
-        dx, dy = claw_dir(k)
-        ctrl = [Vector((r * dx, r * dy, z)) for r, z in prof]
-        objs.append(C.smooth_tube(f'claw_{k}', ctrl, 1.0, radii=radii, per_segment=10, resolution=5))
-    # small base cup that ties the claws and both shanks together under the stone
-    base = [Vector((1.2 * math.cos(a), 1.2 * math.sin(a), 10.22)) for a in
-            (2 * math.pi * i / 48 for i in range(48))]
-    objs.append(C.tube('base_ring', base, 0.32, cyclic=True))
-    return objs
-
-
-def main():
-    out = C.args().get('out', os.path.join(os.path.dirname(__file__), '..', 'out', 'rings.glb'))
-    C.reset()
-    parts = [band()]
-    for side in (-1, 1):
-        parts += rails(side)
-        parts += filigree(side)
-    parts += head()
-    gold = C.join(parts, 'rings_Gold')
-    C.fuse(gold, voxel=float(C.args().get('voxel', 0.045)), target_tris=int(C.args().get('tris', 110000)))
-    C.round_brilliant('rings_Diamond', D, Vector((0, 0, ZG)))
-    C.stats()
-    C.export_glb(os.path.abspath(out))
-    print('WROTE', os.path.abspath(out), os.path.getsize(os.path.abspath(out)))
-
-
-main()
+shank()
+leaf('Brushed gold leaf',satin,False)
+leaf('Pave leaf',pave,True)
+for name,color,roughness in [('Platinum',(.42,.385,.35,1),.29),('GoldSatin',(1,.59,.18,1),.55),('GoldMirror',(1,.656,.25,1),.14)]:
+    shader=bpy.data.materials[name].node_tree.nodes.get('Principled BSDF')
+    for key,value in [('Base Color',color),('Roughness',roughness),('Metallic',1),('Transmission Weight',0)]:
+        shader.inputs[key].default_value=value
+orient=Matrix.Rotation(radians(30),4,'Z') @ Matrix.Rotation(radians(-19.9),4,'X')
+for ob in bpy.context.scene.objects:
+    ob.matrix_world=orient @ ob.matrix_world
+bpy.context.view_layer.update()
+args=C.args()
+if 'blend' in args:
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(args['blend']).resolve()))
+C.stats()
+C.export_glb(str(Path(args.get('out','3d/out/rings.glb')).resolve()))
