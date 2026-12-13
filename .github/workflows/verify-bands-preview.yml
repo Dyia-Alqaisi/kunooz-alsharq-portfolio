@@ -1,0 +1,23 @@
+name: Verify published wedding bands preview
+on:
+  push:
+    branches: [preview/wedding-bands-trio]
+    paths: ['.github/workflows/verify-bands-preview.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public site, preview assets and model checksum
+        run: |
+          set -eu
+          root=https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/
+          fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
+          fetch "$root" original.html
+          fetch "${root}preview/" preview.html
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' preview.html
+          grep -q '/kunooz-alsharq-portfolio/3d/stills/wedding-bands.webp' original.html
+          fetch "${root}preview/3d/stills/wedding-bands.webp" still.webp
+          fetch "${root}preview/collections/wedding-bands/" collection.html
+          fetch "${root}preview/3d/wedding-bands.glb" bands.glb
+          echo 'fb1ff372aa56f75d42c423cfe6679837c0f325ad9f9c971ef4d86cf4fba96d77  bands.glb' | sha256sum -c -
