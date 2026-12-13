@@ -238,7 +238,7 @@ const bar = document.getElementById('loader-bar');
 const intro = gsap.timeline({ paused: true });
 intro
   .to(bar, { scaleX: 1, duration: 0.9, ease: 'power2.inOut' })
-  .to('#loader', { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => { document.getElementById('loader').remove(); startCardJewels(); } })
+  .to('#loader', { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => { document.getElementById('loader')?.remove(); startCardJewels(); } })
   .to(entrance, { k: 1, spin: 0, duration: 2.2, ease: 'expo.out' }, '-=0.5')
   .from('.hero [data-reveal]', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.15 }, '-=1.7')
   .from('.nav, .scroll-cue', { opacity: 0, duration: 1 }, '-=1');

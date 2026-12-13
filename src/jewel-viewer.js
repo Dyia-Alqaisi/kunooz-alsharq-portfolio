@@ -198,7 +198,16 @@ export function loadJewel(url, studio, decoderPath, { getBuffer } = {}) {
     const root = gltf.scene;
     root.traverse((o) => {
       if (!o.isMesh) return;
-      if (/melee/i.test(o.material.name)) {
+      if (o.material.name === 'GoldBands') {
+        // A softer reflection and warm fill keep the narrow flutes readable at card size.
+        o.material = gold;
+        gold.roughness = 0.26;
+        gold.envMapIntensity = 1.22;
+        gold.emissive.setRGB(0.081, 0.042, 0.012);
+      } else if (/^(Recess|Inlay)$/.test(o.material.name)) {
+        // Retain the darker metal in the openwork and engraved marks.
+        o.material.envMap = studio.env;
+      } else if (/melee/i.test(o.material.name)) {
         o.material = melee;
       } else if (/diamond/i.test(o.material.name)) {
         o.material = diamondMaterial(studio.cube, o.geometry);
