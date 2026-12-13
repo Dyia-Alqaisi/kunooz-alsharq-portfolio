@@ -30,9 +30,8 @@ initI18n((lang) => {
   ScrollTrigger.refresh();
 });
 
-document.getElementById('map-link').href =
-  'https://www.google.com/maps/search/?api=1&query=' +
-  encodeURIComponent('صيدلية فداء ماركا الشمالية عمان');
+// The shop's own Google Maps listing (Marka Al-Shamaliya, 31.9803, 35.9855).
+document.getElementById('map-link').href = 'https://maps.google.com/?cid=3862621503592532739';
 
 // ---------- Smooth scroll ----------
 let lenis = null;
@@ -168,6 +167,17 @@ gsap.from('[data-card]', {
   y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity',
   scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
+
+// 3D pieces on the collection cards: code + models load only when the grid comes near
+const cardGrid = document.querySelector('.cards');
+if (cardGrid) {
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    import('./card-jewels.js').then((m) => m.initCardJewels(cardGrid, { reduceMotion }));
+  }, { rootMargin: '600px 0px' });
+  near.observe(cardGrid);
+}
 
 // Bridal headline scales in as the ring takes centre stage
 gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
