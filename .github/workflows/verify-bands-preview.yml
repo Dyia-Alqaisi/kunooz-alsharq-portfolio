@@ -17,9 +17,10 @@ jobs:
           fetch "${root}preview/" preview.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
           fetch "${root}preview/3d/stills/sets.webp" set.webp
+          echo '1ed2b8e3e2723b46bc657063ee164f10caeed1c2507915effd2988bff1d71901  set.webp' | sha256sum -c -
           fetch "${root}preview/collections/sets/" sets.html
           fetch "${root}preview/3d/sets.glb" set.glb
-          echo '51a5cadf2dcfc00ab248670ec51f64d468399c0cae7bb59f777f7426f9f3fffe  set.glb' | sha256sum -c -
+          echo '5516075bbfbf60246b31e9ad59352e4f33bdb37728b980a2065b83db80e11645  set.glb' | sha256sum -c -
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/rings.webp' preview.html
           fetch "${root}preview/3d/stills/rings.webp" ring.webp
           echo '744d72e6000922e2fcc028d30f0e6db007ea7267de5c5fbe197cecf1f47a96a5  ring.webp' | sha256sum -c -
