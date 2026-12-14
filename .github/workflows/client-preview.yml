@@ -85,7 +85,8 @@ jobs:
           echo '5516075bbfbf60246b31e9ad59352e4f33bdb37728b980a2065b83db80e11645  combined/preview/3d/sets.glb' | sha256sum -c -
           echo '1ed2b8e3e2723b46bc657063ee164f10caeed1c2507915effd2988bff1d71901  combined/preview/3d/stills/sets.webp' | sha256sum -c -
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' combined/preview/index.html
-          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' combined/preview/index.html
+          grep -Fq 'data-model="3d/wedding-bands.glb?v=556d6dedc874"' combined/preview/index.html
+          grep -Fq '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp?v=36119c41cbda' combined/preview/index.html
           sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' combined/preview/index.html combined/preview/collections/*/index.html
       - uses: actions/upload-pages-artifact@v3
         with:

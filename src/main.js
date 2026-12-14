@@ -195,9 +195,9 @@ if (cardJewels) {
 function prefetchCardJewels() {
   if (!cardJewels) return;
   const base = import.meta.env.BASE_URL;
-  const slugs = [...cardGrid.querySelectorAll('[data-card]')]
-    .map((card) => /collections\/([^/]+)\//.exec(card.getAttribute('href'))?.[1]).filter(Boolean);
-  prefetchJewels(slugs.map((s) => `${base}3d/${s}.glb`));
+  const models = [...cardGrid.querySelectorAll('[data-card][data-model]')]
+    .map((card) => base + card.dataset.model);
+  prefetchJewels(models);
   import('./card-jewels.js').catch(() => {}); // fetch the code too (runs nothing until started)
 }
 

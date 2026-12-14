@@ -109,7 +109,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     active++;
     queue.sort((a, b) => distance(a) - distance(b));
     const c = queue.shift();
-    loadJewel(`${base}3d/${c.slug}.glb`, studio, `${base}draco/`, { getBuffer })
+    loadJewel(base + c.card.dataset.model, studio, `${base}draco/`, { getBuffer })
       .then(async (jewel) => {
         c.radius = centreJewel(jewel);
         c.scene.add(jewel);

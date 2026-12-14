@@ -126,16 +126,17 @@ const LOGO_SYMBOL = `<svg class="sr-symbols" width="0" height="0" aria-hidden="t
 // Card photo: a still of the collection's 3D piece (shown instantly, then the live 3D fades in over it),
 // else the collection's cover, else the first piece's main photo, else a placeholder.
 export const stillPath = (slug) => `/3d/stills/${slug}.webp`;
-export function renderHomeCards(collections, pieces = [], { stillExists = () => false } = {}) {
+export function renderHomeCards(collections, pieces = [], { stillExists = () => false, version = () => '' } = {}) {
   return collections.map((c) => {
     const img = c.cover ?? pieces.find((p) => p.collection === c.slug)?.image;
+    const model = `3d/${c.slug}.glb`;
     const media = stillExists(c.slug)
-      ? `<div class="card__media card__media--photo card__media--3d"><img class="card__still" src="${esc(stillPath(c.slug))}" alt="" loading="lazy" decoding="async" width="640" height="640" /></div>`
+      ? `<div class="card__media card__media--photo card__media--3d"><img class="card__still" src="${esc(stillPath(c.slug) + version(stillPath(c.slug)))}" alt="" loading="lazy" decoding="async" width="640" height="640" /></div>`
       : img
       ? `<div class="card__media card__media--photo"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" width="800" height="1000" /></div>`
       : '<div class="card__media" data-placeholder><span data-i18n="placeholder">صورة المنتج الحقيقية قريباً</span></div>';
     return `
-        <a class="card" data-card href="collections/${c.slug}/">
+        <a class="card" data-card data-model="${esc(model + version(model))}" href="collections/${c.slug}/">
           ${media}
           ${bi('h3', c.name, 'card__title')}
           ${bi('p', c.tagline, 'card__text')}

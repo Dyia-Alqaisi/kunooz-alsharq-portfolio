@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { generatePages, loadCatalog, renderHomeCards, renderSocial, stillPath } from './catalog.js';
 
@@ -63,7 +64,13 @@ export function catalogPlugin() {
         if (!html.includes(CARDS_MARKER)) return html;
         const { collections, pieces } = loadCatalog(root);
         const stillExists = (slug) => fs.existsSync(path.join(root, 'public', stillPath(slug)));
-        return html.replace(CARDS_MARKER, renderHomeCards(collections, pieces, { stillExists }));
+        // Version the still and the live model independently, even on a repeat visit.
+        const version = (asset) => {
+          const file = path.join(root, 'public', asset);
+          if (!fs.existsSync(file)) return '';
+          return '?v=' + createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+        };
+        return html.replace(CARDS_MARKER, renderHomeCards(collections, pieces, { stillExists, version }));
       },
     },
     configureServer(server) {
