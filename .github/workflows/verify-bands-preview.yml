@@ -14,7 +14,8 @@ jobs:
           root=https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/
           fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
           fetch "$root" original.html
-          fetch "${root}preview/" preview.html
+          fetch "${root}preview/?v=stands7" preview.html
+          grep -Fq 'data-model="3d/wedding-bands.glb?v=556d6dedc874"' preview.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
           fetch "${root}preview/3d/stills/sets.webp" set.webp
           echo '1ed2b8e3e2723b46bc657063ee164f10caeed1c2507915effd2988bff1d71901  set.webp' | sha256sum -c -
@@ -34,9 +35,9 @@ jobs:
           fetch "${root}preview/3d/rings.glb" ring.glb
           echo 'bb973e185a7b72fb23091391dc2252456bc8016fd1763ab56b29f84042126f8f  ring.glb' | sha256sum -c -
           grep -E 'wedding-bands|src=.*/assets/main-' original.html preview.html | cut -c1-250 || true
-          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp' preview.html
-          fetch "${root}preview/3d/stills/wedding-bands.webp" still.webp
+          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp?v=36119c41cbda' preview.html
+          fetch "${root}preview/3d/stills/wedding-bands.webp?v=36119c41cbda" still.webp
           echo '36119c41cbdaa7cca1f9beafb8075150a7d6874366d00d1d2414f509a77113e9  still.webp' | sha256sum -c -
           fetch "${root}preview/collections/wedding-bands/" collection.html
-          fetch "${root}preview/3d/wedding-bands.glb" bands.glb
+          fetch "${root}preview/3d/wedding-bands.glb?v=556d6dedc874" bands.glb
           echo '556d6dedc8748ef5eb696dd57497c23216e926e129b710d96eaa3a69fe104591  bands.glb' | sha256sum -c -
