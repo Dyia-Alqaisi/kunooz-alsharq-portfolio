@@ -1,4 +1,4 @@
-name: Verify live necklace, ring, Cuban set and wedding bands
+name: Verify live earrings, necklace, ring, Cuban set and wedding bands
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -14,7 +14,7 @@ jobs:
           root=https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/
           fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
           fetch "$root" original.html
-          fetch "${root}preview/?v=bowstand9" preview.html
+          fetch "${root}preview/?v=drops10" preview.html
           grep -Fq 'data-model="3d/wedding-bands.glb?v=556d6dedc874"' preview.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
           fetch "${root}preview/3d/stills/sets.webp" set.webp
@@ -42,3 +42,10 @@ jobs:
           fetch "${root}preview/collections/wedding-bands/" collection.html
           fetch "${root}preview/3d/wedding-bands.glb?v=556d6dedc874" bands.glb
           echo '556d6dedc8748ef5eb696dd57497c23216e926e129b710d96eaa3a69fe104591  bands.glb' | sha256sum -c -
+          grep -Fq 'data-model="3d/earrings.glb?v=c9d2da660c45"' preview.html
+          grep -Fq '/preview/3d/stills/earrings.webp?v=89a42226b87f' preview.html
+          fetch "${root}preview/collections/earrings/" earrings.html
+          fetch "${root}preview/3d/earrings.glb?v=c9d2da660c45" earrings.glb
+          echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  earrings.glb' | sha256sum -c -
+          fetch "${root}preview/3d/stills/earrings.webp?v=89a42226b87f" earrings.webp
+          echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  earrings.webp' | sha256sum -c -
