@@ -24,13 +24,17 @@ export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
   const trio = slug === 'wedding-bands';
-  const framing = slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.68 : slug === 'sets' ? 0.77 : trio ? 0.655 : (SWAY[slug] ? 0.84 : 0.9);
+  const framing = slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : trio ? 0.655 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
   if (slug === 'necklaces') camera.position.set(-.43, .37, 1).setLength(dist);
   if (slug === 'sets') camera.position.set(-.085,.27,1).setLength(dist);
   camera.lookAt(ORIGIN);
-  if (slug === 'rings') camera.translateY(.085 * radius);
+  if (slug === 'rings') {
+    // Centre the projecting bow above its velvet base.
+    camera.translateX(-.034 * radius);
+    camera.translateY(-.005 * radius);
+  }
   if (slug === 'sets') camera.translateY(-.087 * radius);
   if (trio) {
     // The horizontal band extends toward the lens below the box centre.
