@@ -1,4 +1,4 @@
-name: Client preview of wedding bands, Cuban set, ring and necklace
+name: Client preview of wedding bands, Cuban set, ring, earrings and necklace
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -78,6 +78,8 @@ jobs:
           echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  combined/preview/3d/necklaces.glb' | sha256sum -c -
           echo '64bc125d8e51a3ab7a9cb73a3f109b0566225a16f0bbda47cf329606ac51e3ff  combined/preview/3d/stills/necklaces.webp' | sha256sum -c -
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/necklaces.webp' combined/preview/index.html
+          echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  combined/preview/3d/earrings.glb' | sha256sum -c -
+          echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  combined/preview/3d/stills/earrings.webp' | sha256sum -c -
           test -s combined/preview/3d/rings.glb
           echo 'fde67162db0b6ea1a9bf428f481dd4fc1c78f645ab358a5f820837422f21b69f  combined/preview/3d/rings.glb' | sha256sum -c -
           echo '1ee0f936f7c2f6c9c7ed04d268c79df01d45e85b4b83a9335c5df57c0d838773  combined/preview/3d/stills/rings.webp' | sha256sum -c -

@@ -15,7 +15,7 @@ const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
 const SPIN_HOVER = 1.4;
 // Keep both standing bands visible. Flat pieces also sway to avoid turning edge-on.
-const SWAY = { 'wedding-bands': 0.22, necklaces: 0.29, earrings: 0.55, sets: 0.22, rings: 0.32 };
+const SWAY = { 'wedding-bands': 0.22, necklaces: 0.29, earrings: 0.29, sets: 0.22, rings: 0.32 };
 
 const ORIGIN = new THREE.Vector3();
 
@@ -24,12 +24,14 @@ export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
   const trio = slug === 'wedding-bands';
-  const framing = slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : trio ? 0.655 : (SWAY[slug] ? 0.84 : 0.9);
+  const framing = slug === 'earrings' ? 0.86 : slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : trio ? 0.655 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
   if (slug === 'necklaces') camera.position.set(-.43, .37, 1).setLength(dist);
   if (slug === 'sets') camera.position.set(-.085,.27,1).setLength(dist);
+  if (slug === 'earrings') camera.position.set(.055,.14,1).setLength(dist);
   camera.lookAt(ORIGIN);
+  if (slug === 'earrings') camera.translateY(-.024 * radius);
   if (slug === 'rings') {
     // Centre the projecting bow above its velvet base.
     camera.translateX(-.034 * radius);
