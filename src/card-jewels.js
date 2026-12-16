@@ -15,7 +15,7 @@ const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
 const SPIN = 0.35;                                // rad/s idle; faster on hover
 const SPIN_HOVER = 1.4;
 // Keep both standing bands visible. Flat pieces also sway to avoid turning edge-on.
-const SWAY = { 'wedding-bands': 0.22, necklaces: 0.29, earrings: 0.29, sets: 0.22, rings: 0.32 };
+const SWAY = { 'wedding-bands': 0.165, necklaces: 0.29, earrings: 0.29, sets: 0.22, rings: 0.32 };
 
 const ORIGIN = new THREE.Vector3();
 
@@ -23,8 +23,15 @@ const ORIGIN = new THREE.Vector3();
 export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
-  const trio = slug === 'wedding-bands';
-  const framing = slug === 'earrings' ? 0.86 : slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : trio ? 0.655 : (SWAY[slug] ? 0.84 : 0.9);
+  if (slug === 'wedding-bands') {
+    // The two rings share a wide cushion. Keep both openings visible as they sway.
+    camera.position.set(0, .52, 1).setLength(4.36 / fit);
+    camera.lookAt(ORIGIN);
+    camera.translateY(-.085);
+    camera.updateProjectionMatrix();
+    return;
+  }
+  const framing = slug === 'earrings' ? 0.86 : slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
   if (slug === 'necklaces') camera.position.set(-.43, .37, 1).setLength(dist);
@@ -38,11 +45,6 @@ export function placeCamera(camera, radius, slug, aspect) {
     camera.translateY(-.005 * radius);
   }
   if (slug === 'sets') camera.translateY(-.087 * radius);
-  if (trio) {
-    // The horizontal band extends toward the lens below the box centre.
-    camera.translateY(-0.116 * radius);
-    camera.translateX(0.028 * radius);
-  }
   camera.updateProjectionMatrix();
 }
 
