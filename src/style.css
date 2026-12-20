@@ -460,5 +460,3 @@ a.card:hover .card__media--photo img { transform: scale(1.04); }
 }
 .review-link span { text-decoration: underline; text-underline-offset: .35em; }
 .review-link:hover { color: white; }
-
-.review-help { display: block; color: var(--gold-2); font-size: .95rem; }

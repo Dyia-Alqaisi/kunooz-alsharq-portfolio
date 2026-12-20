@@ -77,8 +77,8 @@ jobs:
           mv dist combined/preview
           grep -Fq 'instagram.com/kunoozalsharq.jo/' combined/preview/index.html
           grep -Fq 'facebook.com/share/1LDGYjF5wR/' combined/preview/index.html
-          grep -Fq 'cid=3862621503592532739' combined/preview/index.html
-          grep -Fq 'Write a review' combined/preview/index.html
+          grep -Fq 'https://g.page/r/CQMLa9_KyZo1EAI/review/' combined/preview/index.html
+          grep -Fq 'Review us on Google Maps' combined/preview/index.html
           echo '423d794337a5ee082f71decdbe72c2ebe69adb77b77cb26af1fb2d0cddf0545b  combined/preview/3d/wedding-bands.glb' | sha256sum -c -
           echo '65619fc8f82761ae80a3b43a49b5a24ef84696d3e9b67e02c08731d0ce2f4d78  combined/preview/3d/stills/wedding-bands.webp' | sha256sum -c -
           echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  combined/preview/3d/necklaces.glb' | sha256sum -c -
