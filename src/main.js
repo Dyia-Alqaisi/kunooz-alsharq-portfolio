@@ -143,10 +143,11 @@ gsap.ticker.add((_time, deltaMs) => {
   }
   box.r = Math.max(0, free - MARGIN);
 
-  // Behind text the ring dims to half (never vanishes) so the words stay easy to read.
+  // Behind text the ring dims, especially over contact details, so the words stay easy to read.
   const ringR = ring.footprint?.r;
   const clear = ringR ? Math.min(1, Math.max(0, box.r / ringR)) : 1;
-  const targetOpacity = 0.5 + 0.5 * clear * clear * (3 - 2 * clear);
+  const minimum = 0.5 - 0.45 * progress[progress.length - 1];
+  const targetOpacity = minimum + (1 - minimum) * clear * clear * (3 - 2 * clear);
   ringOpacity += (targetOpacity - ringOpacity) * follow;
   canvas.style.opacity = ringOpacity.toFixed(3);
 
@@ -207,13 +208,14 @@ gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
   scrollTrigger: { trigger: '.bridal', start: 'top bottom', end: 'center center', scrub: true },
 });
 
-// Cream craft section: darken nav for contrast
+// Use the light navigation across the ivory collections and craft sections.
 // (only over the solid cream, not its dark fade-in/fade-out edges)
 const craftEl = document.querySelector('.craft');
 const craftFade = () => parseFloat(getComputedStyle(craftEl).paddingTop) * 0.7;
 ScrollTrigger.create({
-  trigger: craftEl,
-  start: () => `top+=${craftFade()} 60px`,
+  trigger: '.collections',
+  endTrigger: craftEl,
+  start: 'top 48px',
   end: () => `bottom-=${craftFade()} 60px`,
   invalidateOnRefresh: true,
   toggleClass: { targets: '#nav', className: 'nav--light' },

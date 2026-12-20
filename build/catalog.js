@@ -146,12 +146,10 @@ export function renderHomeCards(collections, pieces = [], { stillExists = () => 
 }
 
 // ---------- Social links ----------
-// DEMO: url null = account not shared yet; the icon shows but links nowhere.
-// Fill in each real https:// profile URL once the client sends them.
 export const SOCIAL = [
-  { id: 'instagram', label: 'Instagram', ar: 'إنستغرام', url: null,
+  { id: 'instagram', label: 'Instagram', ar: 'إنستغرام', url: 'https://www.instagram.com/kunoozalsharq.jo/',
     icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"/>' },
-  { id: 'facebook', label: 'Facebook', ar: 'فيسبوك', url: null,
+  { id: 'facebook', label: 'Facebook', ar: 'فيسبوك', url: 'https://www.facebook.com/share/1LDGYjF5wR/?mibextid=wwXIfr',
     icon: '<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4A21 21 0 0 0 15.3 4.3c-2.3 0-3.8 1.4-3.8 4v2.2H9v3h2.5V21"/>' },
   { id: 'whatsapp', label: 'WhatsApp', ar: 'واتساب', url: `https://wa.me/${WHATSAPP}`,
     icon: '<path d="M4 20l1.2-4.1A8.5 8.5 0 1 1 8.4 19z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1-1.3-2-1-.9.8c-1-.5-1.9-1.4-2.4-2.4l.8-.9-1-2z" fill="currentColor" stroke="none"/>' },

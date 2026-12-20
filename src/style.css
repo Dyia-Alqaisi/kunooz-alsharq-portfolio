@@ -216,19 +216,11 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 .card__text { margin: 0; padding-inline: 6px; font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
 
 /* Craft — cream like the business card */
-/* Fades in from the dark page and back out, instead of a hard edge.
-   Eased stops (not a 2-stop linear) so the blend has no visible band. */
 .craft {
   color: var(--cream-ink); justify-content: flex-start;
   padding-block: calc(var(--fade) + var(--space-3));
   background: linear-gradient(180deg,
-    var(--bg) 0,
-    #1a150e calc(var(--fade) * 0.15),
-    #3d3223 calc(var(--fade) * 0.32),
-    #7a6a52 calc(var(--fade) * 0.52),
-    #b8aa90 calc(var(--fade) * 0.72),
-    #e2d8c4 calc(var(--fade) * 0.88),
-    var(--cream) var(--fade),
+    var(--cream) 0,
     var(--cream) calc(100% - var(--fade)),
     #e2d8c4 calc(100% - var(--fade) * 0.88),
     #b8aa90 calc(100% - var(--fade) * 0.72),
@@ -443,7 +435,38 @@ a.card:hover .card__media--photo img { transform: scale(1.04); }
 .cards__gl { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
 .card__media--3d img { transition: opacity 0.6s ease; }
 .card__media--3d.is-live img { opacity: 0; }
-/* Navy velvet behind the 3D pieces (brand: gold on black/navy velvet for beauty shots) */
-.card__media--3d { background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.55 0 0 0 0 0.7 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-  radial-gradient(70% 60% at 50% 42%, #26304a, #121827 62%, #080a12); }
+/* Warm stone beneath the transparent WebGL canvas and its still image. */
+.collections {
+  background: linear-gradient(180deg, #faf7f0, var(--cream));
+  color: #153e3b;
+  border-top: 1px solid #b3945e;
+}
+.collections .h2, .collections .card__title { color: #103e39; }
+.collections .eyebrow, .collections .card__more { color: #76501f; font-weight: 500; }
+.collections .card__text { color: #514c43; font-weight: 400; }
+.collections .card {
+  background: #fffdf8;
+  border-color: #d9ccb5;
+  box-shadow: 0 5px 20px #3d2c1010;
+}
+.collections .card:hover, .collections .card:focus-visible { border-color: #956d35; outline-color: #704615; }
+.card__media--3d {
+  --floor: 87%;
+  background:
+    radial-gradient(ellipse 38% 6% at 50% var(--floor), #4f392844, transparent 100%),
+    radial-gradient(ellipse at 46% 37%, #faf7ef, #e8dfd1 65%, #d5c7b4);
+}
+[data-model*="/wedding-bands."] .card__media--3d { --floor: 73%; }
+[data-model*="/rings."] .card__media--3d { --floor: 84%; }
+[data-model*="/earrings."] .card__media--3d { --floor: 90%; }
+.nav--light .nav__lang { color: #103e39; border-color: #907446; }
+.nav--light .nav__links { color: #103e39; }
+.review-link {
+  display: inline-flex; align-items: center; gap: .65em;
+  color: var(--gold-2); margin-top: 22px; padding-block: 8px;
+  font-size: 1.05rem; font-weight: 400;
+}
+.review-link span { text-decoration: underline; text-underline-offset: .35em; }
+.review-link:hover { color: white; }
+
+.review-help { display: block; color: var(--gold-2); font-size: .95rem; }

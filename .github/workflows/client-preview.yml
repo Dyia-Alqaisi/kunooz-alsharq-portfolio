@@ -1,7 +1,7 @@
-name: Client preview of wedding bands, Cuban set, ring, earrings and necklace
+name: Ivory and dark collection previews
 on:
   push:
-    branches: [preview/wedding-bands-trio]
+    branches: [preview/ivory-social]
     paths: ['.github/workflows/client-preview.yml']
 
 permissions:
@@ -30,7 +30,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build -- --base=/kunooz-alsharq-portfolio/preview/
+      - run: npm run build -- --base=/kunooz-alsharq-portfolio/ivory/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2150e7c6c74da3fab8f49a2f245c870e528f94c4
+          path: previous-preview
+          persist-credentials: false
+      - name: Preserve the dark preview at its existing URL
+        working-directory: previous-preview
+        run: npm ci && npm run build -- --base=/kunooz-alsharq-portfolio/preview/
       - name: Check release availability
         id: release
         env:
@@ -58,7 +66,7 @@ jobs:
         env:
           GITHUB_PAGES: 'true'
         run: npm ci && npm run build
-      - name: Add only the preview directory
+      - name: Add both preview directories
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -71,27 +79,34 @@ jobs:
             cp -a release-source/dist/. combined/
           fi
           test -s combined/index.html
+          test ! -e combined/ivory
           test ! -e combined/preview
-          mv dist combined/preview
-          echo '423d794337a5ee082f71decdbe72c2ebe69adb77b77cb26af1fb2d0cddf0545b  combined/preview/3d/wedding-bands.glb' | sha256sum -c -
-          echo '65619fc8f82761ae80a3b43a49b5a24ef84696d3e9b67e02c08731d0ce2f4d78  combined/preview/3d/stills/wedding-bands.webp' | sha256sum -c -
-          echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  combined/preview/3d/necklaces.glb' | sha256sum -c -
-          echo '64bc125d8e51a3ab7a9cb73a3f109b0566225a16f0bbda47cf329606ac51e3ff  combined/preview/3d/stills/necklaces.webp' | sha256sum -c -
-          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/necklaces.webp' combined/preview/index.html
-          echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  combined/preview/3d/earrings.glb' | sha256sum -c -
-          echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  combined/preview/3d/stills/earrings.webp' | sha256sum -c -
-          echo 'f4f5af8d034f973bd961aeaefb3f12ba0466fd2f867b553ef139bd1170660c96  combined/preview/3d/bracelets.glb' | sha256sum -c -
-          echo '359f9e079239e1e4104b7a9b395443d52ab3f108b69ea3c4cea2db6a7ab74d0e  combined/preview/3d/stills/bracelets.webp' | sha256sum -c -
-          test -s combined/preview/3d/rings.glb
-          echo 'fde67162db0b6ea1a9bf428f481dd4fc1c78f645ab358a5f820837422f21b69f  combined/preview/3d/rings.glb' | sha256sum -c -
-          echo '1ee0f936f7c2f6c9c7ed04d268c79df01d45e85b4b83a9335c5df57c0d838773  combined/preview/3d/stills/rings.webp' | sha256sum -c -
-          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/rings.webp' combined/preview/index.html
-          echo '5516075bbfbf60246b31e9ad59352e4f33bdb37728b980a2065b83db80e11645  combined/preview/3d/sets.glb' | sha256sum -c -
-          echo '1ed2b8e3e2723b46bc657063ee164f10caeed1c2507915effd2988bff1d71901  combined/preview/3d/stills/sets.webp' | sha256sum -c -
-          grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' combined/preview/index.html
-          grep -Fq 'data-model="3d/wedding-bands.glb?v=423d794337a5"' combined/preview/index.html
-          grep -Fq '/kunooz-alsharq-portfolio/preview/3d/stills/wedding-bands.webp?v=65619fc8f827' combined/preview/index.html
+          mv previous-preview/dist combined/preview
           sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' combined/preview/index.html combined/preview/collections/*/index.html
+          mv dist combined/ivory
+          grep -Fq 'instagram.com/kunoozalsharq.jo/' combined/ivory/index.html
+          grep -Fq 'facebook.com/share/1LDGYjF5wR/' combined/ivory/index.html
+          grep -Fq 'cid=3862621503592532739' combined/ivory/index.html
+          grep -Fq 'Write a review' combined/ivory/index.html
+          echo '423d794337a5ee082f71decdbe72c2ebe69adb77b77cb26af1fb2d0cddf0545b  combined/ivory/3d/wedding-bands.glb' | sha256sum -c -
+          echo '65619fc8f82761ae80a3b43a49b5a24ef84696d3e9b67e02c08731d0ce2f4d78  combined/ivory/3d/stills/wedding-bands.webp' | sha256sum -c -
+          echo '6aa522e33ea7019cb85ece8adfb86c6789c28a2955300335de763372820f9d46  combined/ivory/3d/necklaces.glb' | sha256sum -c -
+          echo '64bc125d8e51a3ab7a9cb73a3f109b0566225a16f0bbda47cf329606ac51e3ff  combined/ivory/3d/stills/necklaces.webp' | sha256sum -c -
+          grep -q '/kunooz-alsharq-portfolio/ivory/3d/stills/necklaces.webp' combined/ivory/index.html
+          echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  combined/ivory/3d/earrings.glb' | sha256sum -c -
+          echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  combined/ivory/3d/stills/earrings.webp' | sha256sum -c -
+          echo 'f4f5af8d034f973bd961aeaefb3f12ba0466fd2f867b553ef139bd1170660c96  combined/ivory/3d/bracelets.glb' | sha256sum -c -
+          echo '359f9e079239e1e4104b7a9b395443d52ab3f108b69ea3c4cea2db6a7ab74d0e  combined/ivory/3d/stills/bracelets.webp' | sha256sum -c -
+          test -s combined/ivory/3d/rings.glb
+          echo 'fde67162db0b6ea1a9bf428f481dd4fc1c78f645ab358a5f820837422f21b69f  combined/ivory/3d/rings.glb' | sha256sum -c -
+          echo '1ee0f936f7c2f6c9c7ed04d268c79df01d45e85b4b83a9335c5df57c0d838773  combined/ivory/3d/stills/rings.webp' | sha256sum -c -
+          grep -q '/kunooz-alsharq-portfolio/ivory/3d/stills/rings.webp' combined/ivory/index.html
+          echo '5516075bbfbf60246b31e9ad59352e4f33bdb37728b980a2065b83db80e11645  combined/ivory/3d/sets.glb' | sha256sum -c -
+          echo '1ed2b8e3e2723b46bc657063ee164f10caeed1c2507915effd2988bff1d71901  combined/ivory/3d/stills/sets.webp' | sha256sum -c -
+          grep -q '/kunooz-alsharq-portfolio/ivory/3d/stills/sets.webp' combined/ivory/index.html
+          grep -Fq 'data-model="3d/wedding-bands.glb?v=423d794337a5"' combined/ivory/index.html
+          grep -Fq '/kunooz-alsharq-portfolio/ivory/3d/stills/wedding-bands.webp?v=65619fc8f827' combined/ivory/index.html
+          sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' combined/ivory/index.html combined/ivory/collections/*/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: combined
@@ -101,6 +116,6 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/preview/
+      url: https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/ivory/
     steps:
       - uses: actions/deploy-pages@v4
