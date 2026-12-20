@@ -208,14 +208,13 @@ gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
   scrollTrigger: { trigger: '.bridal', start: 'top bottom', end: 'center center', scrub: true },
 });
 
-// Use the light navigation across the ivory collections and craft sections.
+// Cream craft section: darken nav for contrast
 // (only over the solid cream, not its dark fade-in/fade-out edges)
 const craftEl = document.querySelector('.craft');
 const craftFade = () => parseFloat(getComputedStyle(craftEl).paddingTop) * 0.7;
 ScrollTrigger.create({
-  trigger: '.collections',
-  endTrigger: craftEl,
-  start: 'top 48px',
+  trigger: craftEl,
+  start: () => `top+=${craftFade()} 60px`,
   end: () => `bottom-=${craftFade()} 60px`,
   invalidateOnRefresh: true,
   toggleClass: { targets: '#nav', className: 'nav--light' },

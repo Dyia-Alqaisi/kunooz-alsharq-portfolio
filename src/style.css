@@ -216,11 +216,19 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
 .card__text { margin: 0; padding-inline: 6px; font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
 
 /* Craft — cream like the business card */
+/* Fades in from the dark page and back out, instead of a hard edge.
+   Eased stops (not a 2-stop linear) so the blend has no visible band. */
 .craft {
   color: var(--cream-ink); justify-content: flex-start;
   padding-block: calc(var(--fade) + var(--space-3));
   background: linear-gradient(180deg,
-    var(--cream) 0,
+    var(--bg) 0,
+    #1a150e calc(var(--fade) * 0.15),
+    #3d3223 calc(var(--fade) * 0.32),
+    #7a6a52 calc(var(--fade) * 0.52),
+    #b8aa90 calc(var(--fade) * 0.72),
+    #e2d8c4 calc(var(--fade) * 0.88),
+    var(--cream) var(--fade),
     var(--cream) calc(100% - var(--fade)),
     #e2d8c4 calc(100% - var(--fade) * 0.88),
     #b8aa90 calc(100% - var(--fade) * 0.72),
@@ -435,21 +443,7 @@ a.card:hover .card__media--photo img { transform: scale(1.04); }
 .cards__gl { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
 .card__media--3d img { transition: opacity 0.6s ease; }
 .card__media--3d.is-live img { opacity: 0; }
-/* Warm stone beneath the transparent WebGL canvas and its still image. */
-.collections {
-  background: linear-gradient(180deg, #faf7f0, var(--cream));
-  color: #153e3b;
-  border-top: 1px solid #b3945e;
-}
-.collections .h2, .collections .card__title { color: #103e39; }
-.collections .eyebrow, .collections .card__more { color: #76501f; font-weight: 500; }
-.collections .card__text { color: #514c43; font-weight: 400; }
-.collections .card {
-  background: #fffdf8;
-  border-color: #d9ccb5;
-  box-shadow: 0 5px 20px #3d2c1010;
-}
-.collections .card:hover, .collections .card:focus-visible { border-color: #956d35; outline-color: #704615; }
+/* Warm stone behind the six products only. */
 .card__media--3d {
   --floor: 87%;
   background:
@@ -459,8 +453,6 @@ a.card:hover .card__media--photo img { transform: scale(1.04); }
 [data-model*="/wedding-bands."] .card__media--3d { --floor: 73%; }
 [data-model*="/rings."] .card__media--3d { --floor: 84%; }
 [data-model*="/earrings."] .card__media--3d { --floor: 90%; }
-.nav--light .nav__lang { color: #103e39; border-color: #907446; }
-.nav--light .nav__links { color: #103e39; }
 .review-link {
   display: inline-flex; align-items: center; gap: .65em;
   color: var(--gold-2); margin-top: 22px; padding-block: 8px;
