@@ -14,7 +14,7 @@ jobs:
           root=https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/
           fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
           fetch "$root" original.html
-          fetch "${root}preview/?v=pair11" preview.html
+          fetch "${root}preview/?v=velvet12" preview.html
           grep -Fq 'data-model="3d/wedding-bands.glb?v=423d794337a5"' preview.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
           fetch "${root}preview/3d/stills/sets.webp" set.webp
@@ -49,3 +49,10 @@ jobs:
           echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  earrings.glb' | sha256sum -c -
           fetch "${root}preview/3d/stills/earrings.webp?v=89a42226b87f" earrings.webp
           echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  earrings.webp' | sha256sum -c -
+          grep -Fq 'data-model="3d/bracelets.glb?v=f4f5af8d034f"' preview.html
+          grep -Fq '/preview/3d/stills/bracelets.webp?v=359f9e079239' preview.html
+          fetch "${root}preview/collections/bracelets/" bracelets.html
+          fetch "${root}preview/3d/bracelets.glb?v=f4f5af8d034f" bracelets.glb
+          echo 'f4f5af8d034f973bd961aeaefb3f12ba0466fd2f867b553ef139bd1170660c96  bracelets.glb' | sha256sum -c -
+          fetch "${root}preview/3d/stills/bracelets.webp?v=359f9e079239" bracelets.webp
+          echo '359f9e079239e1e4104b7a9b395443d52ab3f108b69ea3c4cea2db6a7ab74d0e  bracelets.webp' | sha256sum -c -
