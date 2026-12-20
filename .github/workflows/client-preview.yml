@@ -80,6 +80,8 @@ jobs:
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/necklaces.webp' combined/preview/index.html
           echo 'c9d2da660c458cb333b8b8387df1d8050ab31472f13fb930f193e1e88101f8f9  combined/preview/3d/earrings.glb' | sha256sum -c -
           echo '89a42226b87f179e94e2edede97198d9897c9e33e10a5c6848ad667e88ff53fc  combined/preview/3d/stills/earrings.webp' | sha256sum -c -
+          echo 'f4f5af8d034f973bd961aeaefb3f12ba0466fd2f867b553ef139bd1170660c96  combined/preview/3d/bracelets.glb' | sha256sum -c -
+          echo '359f9e079239e1e4104b7a9b395443d52ab3f108b69ea3c4cea2db6a7ab74d0e  combined/preview/3d/stills/bracelets.webp' | sha256sum -c -
           test -s combined/preview/3d/rings.glb
           echo 'fde67162db0b6ea1a9bf428f481dd4fc1c78f645ab358a5f820837422f21b69f  combined/preview/3d/rings.glb' | sha256sum -c -
           echo '1ee0f936f7c2f6c9c7ed04d268c79df01d45e85b4b83a9335c5df57c0d838773  combined/preview/3d/stills/rings.webp' | sha256sum -c -

@@ -23,6 +23,12 @@ const ORIGIN = new THREE.Vector3();
 export function placeCamera(camera, radius, slug, aspect) {
   camera.aspect = aspect;
   const fit = Math.min(1, aspect);
+  if (slug === 'bracelets') {
+    camera.position.set(.64, .42, 1).setLength(5.65 / fit);
+    camera.lookAt(ORIGIN);
+    camera.updateProjectionMatrix();
+    return;
+  }
   if (slug === 'wedding-bands') {
     // The two rings share a wide cushion. Keep both openings visible as they sway.
     camera.position.set(0, .52, 1).setLength(4.36 / fit);
@@ -53,6 +59,28 @@ export function centreJewel(jewel) {
   const sphere = new THREE.Box3().setFromObject(jewel).getBoundingSphere(new THREE.Sphere());
   jewel.position.sub(sphere.center);
   return sphere.radius;
+}
+
+// Each bangle turns about its own centre. Advance a whole number of
+// engraved motifs per 16-second sway cycle, matching the standalone preview.
+function braceletMotion(display) {
+  const rates = { Gold_ogee: 6 / 16, Gold_rosette: 7 / 22, Gold_rope: 8 / 30 };
+  const bands = [];
+  display.traverse((mesh) => {
+    if (!mesh.isMesh || !Object.hasOwn(rates, mesh.name)) return;
+    const center = new THREE.Vector3();
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.boundingBox.getCenter(center);
+    mesh.geometry.translate(-center.x, -center.y, -center.z);
+    mesh.position.add(center);
+    bands.push({ mesh, rate: rates[mesh.name] });
+  });
+  let phase = 0;
+  return (dt) => {
+    phase += dt * Math.PI / 8;
+    display.rotation.y = .095 * Math.sin(phase);
+    for (const { mesh, rate } of bands) mesh.rotation.x = phase * rate;
+  };
 }
 
 export function initCardJewels(grid, { reduceMotion = false } = {}) {
@@ -121,6 +149,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     loadJewel(base + c.card.dataset.model, studio, `${base}draco/`, { getBuffer })
       .then(async (jewel) => {
         c.radius = centreJewel(jewel);
+        if (c.slug === 'bracelets') c.moveBands = braceletMotion(jewel);
         c.scene.add(jewel);
         await warm(c);
         c.jewel = jewel;
@@ -171,11 +200,13 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
       renderer.setViewport(x, y, r.width, r.height);
       renderer.setScissor(x, y, r.width, r.height);
 
-      if (animate) {
+      if (animate && c.moveBands) {
+        c.moveBands(dt);
+      } else if (animate) {
         c.speed += ((c.hover ? SPIN_HOVER : SPIN) - c.speed) * Math.min(1, dt * 4);
         c.angle += c.speed * dt;
+        c.jewel.rotation.y = SWAY[c.slug] ? SWAY[c.slug] * Math.sin(c.angle * 0.9) : c.angle;
       }
-      c.jewel.rotation.y = SWAY[c.slug] ? SWAY[c.slug] * Math.sin(c.angle * 0.9) : c.angle;
       placeCamera(camera, c.radius, c.slug, r.width / r.height);
       renderer.render(c.scene, camera);
       if (!c.live) { c.live = true; c.media.classList.add('card__media--3d', 'is-live'); }
