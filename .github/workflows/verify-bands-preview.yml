@@ -1,4 +1,4 @@
-name: Verify live earrings, necklace, ring, Cuban set and wedding bands
+name: Verify live ivory collections and contact links
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -14,7 +14,7 @@ jobs:
           root=https://dyia-alqaisi.github.io/kunooz-alsharq-portfolio/
           fetch() { curl --retry 3 --max-time 20 -fsSL -w "%{http_code} %{url_effective}\n" "$1" -o "$2"; }
           fetch "$root" original.html
-          fetch "${root}preview/?v=velvet12" preview.html
+          fetch "${root}preview/?v=ivory2" preview.html
           grep -Fq 'data-model="3d/wedding-bands.glb?v=423d794337a5"' preview.html
           grep -q '/kunooz-alsharq-portfolio/preview/3d/stills/sets.webp' preview.html
           fetch "${root}preview/3d/stills/sets.webp" set.webp
@@ -56,3 +56,7 @@ jobs:
           echo 'f4f5af8d034f973bd961aeaefb3f12ba0466fd2f867b553ef139bd1170660c96  bracelets.glb' | sha256sum -c -
           fetch "${root}preview/3d/stills/bracelets.webp?v=359f9e079239" bracelets.webp
           echo '359f9e079239e1e4104b7a9b395443d52ab3f108b69ea3c4cea2db6a7ab74d0e  bracelets.webp' | sha256sum -c -
+          grep -Fq 'instagram.com/kunoozalsharq.jo/' preview.html
+          grep -Fq 'facebook.com/share/1LDGYjF5wR/' preview.html
+          grep -Fq 'cid=3862621503592532739' preview.html
+          grep -Fq 'Write a review' preview.html
