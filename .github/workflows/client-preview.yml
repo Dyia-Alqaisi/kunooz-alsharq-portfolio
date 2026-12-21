@@ -1,4 +1,4 @@
-name: Publish mobile-optimized client preview
+name: Publish preview with early 3D collection loading
 on:
   push:
     branches: [preview/wedding-bands-trio]

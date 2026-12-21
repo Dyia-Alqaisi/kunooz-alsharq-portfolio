@@ -1,3 +1,4 @@
+import { prefetchJewels } from './jewel-prefetch.js';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,6 +11,15 @@ const phone = matchMedia('(pointer: coarse), (max-width: 640px)').matches;
 const conn = navigator.connection;
 const lowData = conn?.saveData || /2g|3g/.test(conn?.effectiveType || '');
 let ring;
+
+// Start during the logo animation, without holding the page open for slow requests.
+const cardGrid = document.querySelector('.cards');
+if (cardGrid && !reduceMotion && !lowData && 'IntersectionObserver' in window) {
+  const getBuffer = prefetchJewels(cardGrid);
+  import('./card-jewels.js')
+    .then(({ initCardJewels }) => initCardJewels(cardGrid, { phone, getBuffer }))
+    .catch(() => {}); // The product photos and links still work without WebGL.
+}
 
 // Where the ring sits in each section. x is measured away from the text
 // (flipped automatically for RTL/LTR).
@@ -170,19 +180,6 @@ if (!reduceMotion && !phone) gsap.from('[data-card]', {
   y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity',
   scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
-
-// Keep the stills usable while the optional live grid is off screen or unavailable.
-const cardGrid = document.querySelector('.cards');
-if (cardGrid && !reduceMotion && !lowData && 'IntersectionObserver' in window) {
-  const near = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    near.disconnect();
-    import('./card-jewels.js')
-      .then(({ initCardJewels }) => initCardJewels(cardGrid, { phone }))
-      .catch(() => {}); // Static cards remain navigable.
-  }, { rootMargin: '360px 0px' });
-  near.observe(cardGrid);
-}
 
 // Bridal headline scales in as the ring takes centre stage
 if (!reduceMotion) gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {

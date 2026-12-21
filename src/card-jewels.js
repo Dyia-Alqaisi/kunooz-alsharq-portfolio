@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { createStudio, loadJewel } from './jewel-viewer.js';
-import { getBuffer } from './jewel-prefetch.js';
 
 // 3D jewel on each collection card. One shared WebGL canvas laid over the card grid draws every
 // card's piece into that card's photo box (scissor viewports), so the page keeps a single extra
 // GL context. Each card already shows a still of its piece (same framing as the first 3D frame);
-// the still fades out only once that card's live piece has drawn, and never without WebGL.
+// the still disappears only once that card's live piece has drawn, and never without WebGL.
 // Models load two at a time, nearest the viewport first, so the cards in view come alive first.
-// Warm up each piece off-screen before fading out the still.
+// Warm up each piece off-screen before hiding the still.
 // If the GPU context is lost, the canvas goes away and the stills come back.
 
 const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
@@ -82,7 +81,7 @@ function braceletMotion(display) {
   };
 }
 
-export function initCardJewels(grid, { reduceMotion = false, phone = false } = {}) {
+export function initCardJewels(grid, { reduceMotion = false, phone = false, getBuffer } = {}) {
   const base = import.meta.env.BASE_URL;
   const cards = [...grid.querySelectorAll('[data-card]')]
     .map((card) => ({ card, media: card.querySelector('.card__media'), slug: /collections\/([^/]+)\//.exec(card.getAttribute('href'))?.[1] }))
@@ -138,7 +137,7 @@ export function initCardJewels(grid, { reduceMotion = false, phone = false } = {
       renderer.clear();
     } catch { /* drawing will compile it instead */ }
   };
-  const queue = [];
+  const queue = [...cards];
   let active = 0;                        // at most two loads at once, retries included
   const next = () => {
     if (!queue.length || lost || active >= 2) return;
@@ -159,17 +158,9 @@ export function initCardJewels(grid, { reduceMotion = false, phone = false } = {
       })
       .finally(() => { active--; next(); });
   };
-  const byMedia = new Map(cards.map((c) => [c.media, c]));
-  const nearby = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      nearby.unobserve(entry.target);
-      queue.push(byMedia.get(entry.target));
-    }
-    next();
-    next();
-  }, { rootMargin: '260px 0px' });
-  for (const c of cards) nearby.observe(c.media);
+  // Prepare two at a time, including when the grid is still below the fold.
+  next();
+  next();
 
   // size the canvas to the grid
   let gridRect;
@@ -182,9 +173,9 @@ export function initCardJewels(grid, { reduceMotion = false, phone = false } = {
   new ResizeObserver(resize).observe(grid);
   resize();
 
-  // draw only while the grid is on screen and the tab is visible
+  // Start drawing just before the row enters view.
   let visible = false;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '100px' }).observe(grid);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '220px 0px' }).observe(grid);
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -205,7 +196,11 @@ export function initCardJewels(grid, { reduceMotion = false, phone = false } = {
       if (c.card.style.opacity !== '' && +c.card.style.opacity < 0.85) continue;
       const r = c.media.getBoundingClientRect();
       const x = r.left - gridRect.left, y = gridRect.bottom - r.bottom;
-      if (r.bottom < 0 || r.top > window.innerHeight) continue;
+      if (r.bottom < -220 || r.top > window.innerHeight + 220) {
+        // The shared canvas is cleared every frame. Restore the still for fast jumps back.
+        if (c.live) { c.media.classList.remove('is-live'); c.live = false; }
+        continue;
+      }
       renderer.setViewport(x, y, r.width, r.height);
       renderer.setScissor(x, y, r.width, r.height);
 

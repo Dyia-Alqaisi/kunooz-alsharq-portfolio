@@ -459,7 +459,7 @@ a.card:hover .card__media--photo img { transform: scale(1.04); }
    (same framing as the 3D's first frame); once the live piece draws, the still fades away under it. */
 .cards { position: relative; }
 .cards__gl { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
-.card__media--3d img { transition: opacity 0.6s ease; }
+.card__media--3d img { transition: none; }
 .card__media--3d.is-live img { opacity: 0; }
 /* Warm stone behind the six products only. */
 .card__media--3d {
