@@ -74,9 +74,9 @@ function dustTexture() {
   return t;
 }
 
-export function createRingScene(canvas, { reduceMotion = false } = {}) {
+export function createRingScene(canvas, { reduceMotion = false, phone = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -224,7 +224,10 @@ export function createRingScene(canvas, { reduceMotion = false } = {}) {
 
   const MIN_SIZE = 0.6;
   const clock = new THREE.Clock();
-  function frame() {
+  let last = -Infinity;
+  function frame(now) {
+    if (document.hidden || (phone && now - last < 32)) return;
+    last = now;
     const t = clock.getElapsedTime();
     const s = api.state;
 

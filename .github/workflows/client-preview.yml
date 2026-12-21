@@ -1,4 +1,4 @@
-name: Publish dark collections with light product backgrounds on the client preview
+name: Publish mobile-optimized client preview
 on:
   push:
     branches: [preview/wedding-bands-trio]
@@ -74,6 +74,8 @@ jobs:
           test ! -e combined/preview
           grep -Fq '#e8dfd1' src/style.css
           ! grep -Fq '#faf7f0' src/style.css
+          grep -Fq 'class="browse-link"' dist/index.html
+          ! grep -Fq 'id="loader"' dist/index.html
           mv dist combined/preview
           grep -Fq 'instagram.com/kunoozalsharq.jo/' combined/preview/index.html
           grep -Fq 'facebook.com/share/1LDGYjF5wR/' combined/preview/index.html

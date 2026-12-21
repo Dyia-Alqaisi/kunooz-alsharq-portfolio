@@ -1,15 +1,15 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createRingScene } from './ring.js';
 import { initI18n } from './i18n.js';
-import { prefetchJewels } from './jewel-prefetch.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ring = createRingScene(document.getElementById('ring-canvas'), { reduceMotion });
-if (import.meta.env.DEV) window.__ring = ring; // debugging only, stripped from builds
+const phone = matchMedia('(pointer: coarse), (max-width: 640px)').matches;
+const conn = navigator.connection;
+const lowData = conn?.saveData || /2g|3g/.test(conn?.effectiveType || '');
+let ring;
 
 // Where the ring sits in each section. x is measured away from the text
 // (flipped automatically for RTL/LTR).
@@ -27,7 +27,7 @@ const STATES = {
 // ---------- Language ----------
 initI18n((lang) => {
   const side = lang === 'ar' ? -1 : 1;
-  gsap.to(ring, { side, duration: 1.2, ease: 'power3.inOut' });
+  if (ring) gsap.to(ring, { side, duration: 1.2, ease: 'power3.inOut' });
   ScrollTrigger.refresh();
 });
 
@@ -36,7 +36,7 @@ document.getElementById('map-link').href = 'https://maps.google.com/?cid=3862621
 
 // ---------- Smooth scroll ----------
 let lenis = null;
-if (!reduceMotion) {
+if (!reduceMotion && !phone) {
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
   lenis.on('scroll', ScrollTrigger.update);
   if (import.meta.env.DEV) window.__lenis = lenis;
@@ -46,9 +46,9 @@ if (!reduceMotion) {
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const el = document.querySelector(a.getAttribute('href'));
-    if (!el) return;
+    if (!el || !lenis) return;
     e.preventDefault();
-    lenis ? lenis.scrollTo(el, { duration: 1.6 }) : el.scrollIntoView();
+    lenis.scrollTo(el, { duration: 0.85 });
   });
 });
 
@@ -56,7 +56,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
 ScrollTrigger.create({
   start: 0,
   end: 'max',
-  onUpdate: (self) => { ring.scroll = self.progress; },
+  onUpdate: (self) => { if (ring) ring.scroll = self.progress; },
 });
 
 // One compositor drives everything (rotation, depth, size AND screen position) from a
@@ -114,9 +114,10 @@ const SCRUB = 0.4;              // seconds to catch up with the scroll
 const progress = sections.map(() => 0);
 const canvas = document.getElementById('ring-canvas');
 let ringOpacity = 1;
-const entrance = { k: 0, spin: -Math.PI * 2 }; // ring grows + spins in; played by the intro timeline
+const entrance = { k: 0, spin: -Math.PI };
 
 gsap.ticker.add((_time, deltaMs) => {
+  if (!ring) return;
   const vh = window.innerHeight;
   // time-based smoothing (same feel at 60 or 120 Hz); none under reduced motion
   const follow = reduceMotion ? 1 : 1 - Math.exp(-(deltaMs / 1000) / SCRUB);
@@ -156,7 +157,7 @@ gsap.ticker.add((_time, deltaMs) => {
 });
 
 // ---------- Reveals ----------
-gsap.utils.toArray('[data-reveal]').forEach((el) => {
+if (!reduceMotion && !phone) gsap.utils.toArray('[data-reveal]').forEach((el) => {
   if (el.closest('.hero')) return;
   gsap.from(el, {
     y: 50, opacity: 0, duration: 1.1, ease: 'power3.out',
@@ -165,45 +166,26 @@ gsap.utils.toArray('[data-reveal]').forEach((el) => {
 });
 
 // Cards rise in flat (no 3D tilt) and always end exactly in place, so the row stays aligned.
-gsap.from('[data-card]', {
+if (!reduceMotion && !phone) gsap.from('[data-card]', {
   y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity',
   scrollTrigger: { trigger: '.cards', start: 'top 85%', once: true },
 });
 
-// 3D pieces on the collection cards. Each card already shows a still of its piece, so the live
-// 3D is an upgrade, skipped where it would cost more than it gives: data saver, slow (2G/3G)
-// connections, and reduced motion (a piece that does not turn looks just like its still).
-// The model files download (low priority) while the intro plays, without holding the intro up;
-// the GPU side starts once the hero has settled (idle) or as soon as the grid comes near.
+// Keep the stills usable while the optional live grid is off screen or unavailable.
 const cardGrid = document.querySelector('.cards');
-const conn = navigator.connection;
-const lowData = !!conn && (conn.saveData || /2g|3g/.test(conn.effectiveType || ''));
-const cardJewels = cardGrid && !reduceMotion && !lowData;
-let startCardJewels = () => {};
-if (cardJewels) {
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
+if (cardGrid && !reduceMotion && !lowData && 'IntersectionObserver' in window) {
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
     import('./card-jewels.js')
-      .then((m) => { near.disconnect(); m.initCardJewels(cardGrid, { reduceMotion }); })
-      .catch(() => { started = false; }); // try again when the grid next comes near
-  };
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { rootMargin: '600px 0px' });
+      .then(({ initCardJewels }) => initCardJewels(cardGrid, { phone }))
+      .catch(() => {}); // Static cards remain navigable.
+  }, { rootMargin: '360px 0px' });
   near.observe(cardGrid);
-  startCardJewels = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 600 }) : setTimeout(start, 300));
-}
-function prefetchCardJewels() {
-  if (!cardJewels) return;
-  const base = import.meta.env.BASE_URL;
-  const models = [...cardGrid.querySelectorAll('[data-card][data-model]')]
-    .map((card) => base + card.dataset.model);
-  prefetchJewels(models);
-  import('./card-jewels.js').catch(() => {}); // fetch the code too (runs nothing until started)
 }
 
 // Bridal headline scales in as the ring takes centre stage
-gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
+if (!reduceMotion) gsap.fromTo('.bridal .h2--xl', { scale: 0.85, letterSpacing: '0.2em' }, {
   scale: 1, letterSpacing: '0em', ease: 'none',
   scrollTrigger: { trigger: '.bridal', start: 'top bottom', end: 'center center', scrub: true },
 });
@@ -221,7 +203,7 @@ ScrollTrigger.create({
 });
 
 // Marquee: constant drift, sped up by scroll velocity
-const marquee = gsap.to('#marquee', { xPercent: -33.333, duration: 28, ease: 'none', repeat: -1 });
+const marquee = !reduceMotion && gsap.to('#marquee', { xPercent: -33.333, duration: 28, ease: 'none', repeat: -1 });
 if (lenis) {
   lenis.on('scroll', ({ velocity }) => {
     gsap.to(marquee, { timeScale: 1 + Math.min(Math.abs(velocity) * 0.25, 6), duration: 0.3, overwrite: true });
@@ -234,23 +216,21 @@ ScrollTrigger.create({
   onToggle: (self) => document.getElementById('nav').classList.toggle('nav--solid', self.isActive),
 });
 
-// ---------- Intro ----------
-const bar = document.getElementById('loader-bar');
-const intro = gsap.timeline({ paused: true });
-intro
-  .to(bar, { scaleX: 1, duration: 0.9, ease: 'power2.inOut' })
-  .to('#loader', { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => { document.getElementById('loader')?.remove(); startCardJewels(); } })
-  .to(entrance, { k: 1, spin: 0, duration: 2.2, ease: 'expo.out' }, '-=0.5')
-  .from('.hero [data-reveal]', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.15 }, '-=1.7')
-  .from('.nav, .scroll-cue', { opacity: 0, duration: 1 }, '-=1');
-
-// never leave the loader up: if fonts or the hero stall, open the site anyway after 4 s
-Promise.race([Promise.all([document.fonts.ready, ring.ready()]), new Promise((r) => setTimeout(r, 4000))]).then(() => {
-  ScrollTrigger.refresh();
-  prefetchCardJewels();
-  if (reduceMotion) {
-    intro.progress(1);
-  } else {
-    intro.play();
-  }
-});
+// Content and links work before fonts, Three.js or WebGL are available.
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+if (!lowData && !reduceMotion) {
+  requestAnimationFrame(() => requestAnimationFrame(async () => {
+    try {
+      const { createRingScene } = await import('./ring.js');
+      ring = createRingScene(canvas, { reduceMotion, phone });
+      ring.side = isRTL() ? -1 : 1;
+      ring.scroll = window.scrollY / Math.max(1, ScrollTrigger.maxScroll(window));
+      if (import.meta.env.DEV) window.__ring = ring;
+      document.querySelector('.hero__mark').setAttribute('hidden', '');
+      gsap.to(entrance, { k: 1, spin: 0, duration: 1.2, ease: 'expo.out' });
+    } catch {
+      // Keep the gold brand mark if the 3D module or WebGL is unavailable.
+      canvas.hidden = true;
+    }
+  }));
+}

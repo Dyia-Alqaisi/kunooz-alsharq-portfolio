@@ -6,9 +6,8 @@ import { getBuffer } from './jewel-prefetch.js';
 // card's piece into that card's photo box (scissor viewports), so the page keeps a single extra
 // GL context. Each card already shows a still of its piece (same framing as the first 3D frame);
 // the still fades out only once that card's live piece has drawn, and never without WebGL.
-// Models load two at a time, nearest the viewport first, so the cards in view come alive first
-// (usually from bytes main.js already fetched during the intro). Each piece is compiled and drawn
-// once off-screen as soon as it is ready, so reaching the cards costs no first-frame hitch.
+// Models load two at a time, nearest the viewport first, so the cards in view come alive first.
+// Warm up each piece off-screen before fading out the still.
 // If the GPU context is lost, the canvas goes away and the stills come back.
 
 const VIEW = new THREE.Vector3(2.07, 1.5, 3.58).normalize();
@@ -83,7 +82,7 @@ function braceletMotion(display) {
   };
 }
 
-export function initCardJewels(grid, { reduceMotion = false } = {}) {
+export function initCardJewels(grid, { reduceMotion = false, phone = false } = {}) {
   const base = import.meta.env.BASE_URL;
   const cards = [...grid.querySelectorAll('[data-card]')]
     .map((card) => ({ card, media: card.querySelector('.card__media'), slug: /collections\/([^/]+)\//.exec(card.getAttribute('href'))?.[1] }))
@@ -107,7 +106,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
     canvas.remove();
     for (const c of cards) c.media.classList.remove('is-live');
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 1.75));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.setScissorTest(true);
@@ -139,7 +138,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
       renderer.clear();
     } catch { /* drawing will compile it instead */ }
   };
-  const queue = [...cards];
+  const queue = [];
   let active = 0;                        // at most two loads at once, retries included
   const next = () => {
     if (!queue.length || lost || active >= 2) return;
@@ -160,8 +159,17 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
       })
       .finally(() => { active--; next(); });
   };
-  next();
-  next();
+  const byMedia = new Map(cards.map((c) => [c.media, c]));
+  const nearby = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      nearby.unobserve(entry.target);
+      queue.push(byMedia.get(entry.target));
+    }
+    next();
+    next();
+  }, { rootMargin: '260px 0px' });
+  for (const c of cards) nearby.observe(c.media);
 
   // size the canvas to the grid
   let gridRect;
@@ -180,6 +188,7 @@ export function initCardJewels(grid, { reduceMotion = false } = {}) {
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
+    if (phone && now - last < 32) return;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!visible || document.hidden) return;

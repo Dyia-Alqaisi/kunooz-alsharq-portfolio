@@ -62,18 +62,6 @@ a { color: inherit; text-decoration: none; }
   66% { transform: translate(2%, -3%); }
 }
 
-/* ---------- Loader ---------- */
-.loader {
-  position: fixed; inset: 0; z-index: 100;
-  display: grid; place-content: center; justify-items: center; gap: 28px;
-  background: var(--bg); color: var(--gold);
-}
-.loader__mark { width: 64px; height: 80px; animation: pulse 1.6s ease-in-out infinite; }
-.loader__bar { width: 160px; height: 1px; background: var(--line); overflow: hidden; }
-.loader__bar span { display: block; height: 100%; background: var(--gold-2); transform: scaleX(0.15); transform-origin: left; }
-html[dir='rtl'] .loader__bar span { transform-origin: right; }
-@keyframes pulse { 50% { opacity: 0.45; } }
-
 /* ---------- Nav ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 20;
@@ -148,13 +136,18 @@ main { position: relative; }
   filter: drop-shadow(0 6px 30px rgba(201, 161, 94, 0.25));
 }
 .hero__sub { margin: 14px auto 0; font-size: clamp(1rem, 1.6vw, 1.3rem); color: var(--muted); max-width: 32em; }
-.scroll-cue {
-  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 8px;
-  font-size: 0.75rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase;
+.browse-link {
+  position: absolute; bottom: 30px; display: flex; gap: 12px; align-items: center;
+  min-height: 46px; padding: 8px 24px; border-radius: 99px;
+  color: var(--gold-2); border: 1px solid var(--gold); z-index: 6;
 }
-.scroll-cue i { width: 1px; height: 42px; background: linear-gradient(var(--gold), transparent); animation: cue 2s ease-in-out infinite; transform-origin: top; }
-@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.browse-link:hover, .browse-link:focus-visible { background: var(--gold); color: var(--bg); }
+.hero__mark { width: 72px; min-height: 0; flex: 1; max-height: 112px; margin: auto; color: var(--gold); }
+.hero__mark[hidden] { display: none; }
+@media (pointer: coarse), (max-width: 640px) {
+  .grain { animation: none; inset: 0; }
+  .nav__lang { min-height: 44px; }
+}
 
 /* Marquee */
 .marquee {
@@ -347,7 +340,7 @@ html[dir='ltr'] a.card:hover .card__more::after { transform: translateX(4px); }
   .piece__ask { font-size: 0.82rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .grain, .scroll-cue i, .loader__mark { animation: none; }
+  .grain { animation: none; }
 }
 
 /* Social links: icons in the top bar (tablet/desktop), a row in the first screen (phone),

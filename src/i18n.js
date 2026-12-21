@@ -50,6 +50,9 @@ const en = {
 const ar = {}; // filled from the DOM on first run
 
 export function initI18n(onChange) {
+  // Fetch fonts without blocking the first paint, then apply on both page types.
+  const fonts = document.querySelector('link[data-brand-fonts]');
+  if (fonts) fonts.media = 'all';
   const root = document.documentElement;
   const keyed = [...document.querySelectorAll('[data-i18n]')];
   const data = [...document.querySelectorAll('[data-en]')];
