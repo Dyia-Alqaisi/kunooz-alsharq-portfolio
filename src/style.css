@@ -62,6 +62,31 @@ a { color: inherit; text-decoration: none; }
   66% { transform: translate(2%, -3%); }
 }
 
+/* ---------- Loader ---------- */
+.loader {
+  /* The intro completes independently of JavaScript, fonts and WebGL. */
+  visibility: hidden;
+  animation: intro-fade 400ms ease-out 800ms both;
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-content: center; justify-items: center; gap: 28px;
+  background: var(--bg); color: var(--gold);
+}
+.loader__mark { width: 64px; height: 80px; animation: pulse 1.6s ease-in-out infinite; }
+.loader__bar { width: 160px; height: 1px; background: var(--line); overflow: hidden; }
+.loader__bar span { display: block; height: 100%; background: var(--gold-2); transform: scaleX(0.15); animation: intro-fill 800ms ease-in-out forwards; transform-origin: left; }
+html[dir='rtl'] .loader__bar span { transform-origin: right; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+
+@keyframes intro-fill { to { transform: scaleX(1); } }
+@keyframes intro-fade {
+  from { visibility: visible; opacity: 1; }
+  to { visibility: hidden; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader { display: none; }
+}
+body:focus-within .loader { display: none; }
+
 /* ---------- Nav ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 20;
