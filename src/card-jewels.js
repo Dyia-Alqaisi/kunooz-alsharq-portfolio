@@ -35,7 +35,7 @@ export function placeCamera(camera, radius, slug, aspect) {
     camera.updateProjectionMatrix();
     return;
   }
-  const framing = slug === 'earrings' ? 0.86 : slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.625 : slug === 'sets' ? 0.77 : (SWAY[slug] ? 0.84 : 0.9);
+  const framing = slug === 'earrings' ? 0.86 : slug === 'necklaces' ? 0.79 : slug === 'rings' ? 0.6625 : slug === 'sets' ? 0.77 : (SWAY[slug] ? 0.84 : 0.9);
   const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / fit * framing;
   camera.position.copy(VIEW).multiplyScalar(dist);
   if (slug === 'necklaces') camera.position.set(-.43, .37, 1).setLength(dist);
@@ -44,9 +44,9 @@ export function placeCamera(camera, radius, slug, aspect) {
   camera.lookAt(ORIGIN);
   if (slug === 'earrings') camera.translateY(-.024 * radius);
   if (slug === 'rings') {
-    // Centre the projecting bow above its velvet base.
-    camera.translateX(-.034 * radius);
-    camera.translateY(-.005 * radius);
+    // Match the approved faceted clover and velvet stand framing.
+    camera.translateX(.06 - .034 * radius * 1.06);
+    camera.translateY(-.12 - .005 * radius * 1.06);
   }
   if (slug === 'sets') camera.translateY(-.087 * radius);
   camera.updateProjectionMatrix();
