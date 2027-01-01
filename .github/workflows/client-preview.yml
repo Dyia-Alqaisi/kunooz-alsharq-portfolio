@@ -40,7 +40,7 @@ jobs:
           echo "available=$available" >> "$GITHUB_OUTPUT"
       - name: Reuse the exact production Pages artifact
         if: steps.release.outputs.available == '1'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: github-pages
           path: current-release
